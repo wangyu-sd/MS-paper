@@ -23,7 +23,11 @@ Headline figure. Establish the World concept briefly, then immediately show that
 ## A | Core concept
 Draw only the minimal concept:
 [
-M,c ightarrow mathcal W_{m frag} ightarrow S_{m obs}.
+M,c 
+ightarrow mathcal W_{
+m frag} 
+ightarrow S_{
+m obs}.
 ]
 Show precursor, latent multi-branch reaction World and observed MS/MS. Small labels for Free / Guided / Inverse are sufficient.
 
@@ -62,13 +66,17 @@ Plot GT containment / correct-candidate rate versus evidence group. Add a small 
 Dominant full-width Sankey/funnel:
 [
 	ext{dark spectra}
-ightarrow
+
+ightarrow
 	ext{candidate generation succeeds}
-ightarrow
+
+ightarrow
 	ext{World-evaluable candidates}
-ightarrow
+
+ightarrow
 	ext{World-discriminative evidence}
-ightarrow
+
+ightarrow
 	ext{calibrated structural statements}.
 ]
 
@@ -127,7 +135,12 @@ Show:
 ## C | Probability-mass semantics
 Visualize:
 [
-P_{m valid}+P_{m invalid}+P_{m censored}+P_{m unsampled}+P_{m stop}=1.
+P_{
+m valid}+P_{
+m invalid}+P_{
+m censored}+P_{
+m unsampled}+P_{
+m stop}=1.
 ]
 
 Meanings:
