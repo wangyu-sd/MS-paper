@@ -21,13 +21,28 @@
 % Editorial metadata markers retained only for funding/correspondence placeholders.
 \newcommand{\result}[1]{\textbf{\textcolor{orbitnavy}{[RESULT: #1]}}}
 
-\title{ORBIT-MS: Bidirectional physics co-evolution for de novo molecular structure elucidation and dark-metabolome discovery}
-% Authorship note: verify final author roster and correspondence prior to submission.
-\author{\textbf{Yu Wang}\textsuperscript{1,2,3} \quad \textit{[full ORBIT-MS author list pending confirmation]}\\[7pt]
-\textsuperscript{1}School of Computer Science, Peking University\\
-\textsuperscript{2}School of Artificial Intelligence for Science, Peking University\\
-\textsuperscript{3}AI for Life Sciences Lab, Tencent\\[4pt]
-\textit{Affiliation indices and correspondence to be verified for this manuscript}}
+\title{De novo elucidation of the dark metabolome with ORBIT-MS}
+\author{%
+\textbf{Yu Wang}\textsuperscript{1,2,3},
+\textbf{Fan Yang}\textsuperscript{3},
+\textbf{Kaikun Xu}\textsuperscript{4,5},
+\textbf{Hao Li}\textsuperscript{6},
+\textbf{Li Yuan}\textsuperscript{6,2},
+\textbf{Jun Zhu}\textsuperscript{7},
+\textbf{Jingjie Zhang}\textsuperscript{8},
+\textbf{Zhenchao Tang}\textsuperscript{3},
+\textbf{Yatao Bian}\textsuperscript{9},
+\textbf{Cheng Chang}\textsuperscript{4,5},
+\textbf{Jianhua Yao}\textsuperscript{3}\\[8pt]
+\textsuperscript{1}School of Computer Science, Peking University, Beijing, China\\
+\textsuperscript{2}School of Artificial Intelligence for Science, Peking University, Beijing, China\\
+\textsuperscript{3}AI for Life Sciences Lab, Tencent, Shenzhen, China\\
+\textsuperscript{4}State Key Laboratory of Medical Proteomics, National Center for Protein Sciences (Beijing), Beijing, China\\
+\textsuperscript{5}Chinese Academy of Medical Sciences, Beijing, China\\
+\textsuperscript{6}School of Electronic and Computer Engineering, Peking University, Shenzhen, China\\
+\textsuperscript{7}Tsinghua--Peking Joint Center for Life Sciences, Beijing, China\\
+\textsuperscript{8}Department of Computer Science and Engineering, The Chinese University of Hong Kong, Hong Kong, China\\
+\textsuperscript{9}School of Computing, National University of Singapore, Singapore}
 \date{}
 
 \begin{document}
@@ -35,7 +50,7 @@
 
 \begin{orbitabstract}
 \noindent\textbf{Abstract.}
-Untargeted tandem mass spectrometry (MS/MS) captures vast chemical diversity across microbial and human biospecimens, yet the majority of measured spectra lack reference matches, leaving dark-metabolome structures and host--microbiome mechanisms inaccessible. Here we introduce ORBIT-MS, a bidirectional physics co-evolution framework that couples mass-matched substructure alignment (MMA; 31.49 million fragment--motif records) with a chemically constrained molecular graph generator (\(G\)), a structure-conditioned 3-cut fragmentation world model (\(W\)), and a hard-isomer contrastive verifier (\(V\)) inside a leak-free wake--sleep learning loop. On the official zero-overlap MassSpecGym benchmark (\(n=17{,}556\) spectra), ORBIT-MS advances from 0\% to 15.86\% Exact@1, 26.53\% Exact@10 and 35.90\% candidate reach across five autonomous cycles, reaches 42.74\% Exact@1 and 63.08\% Exact@10 under known-formula evaluation, and achieves blind external de novo state-of-the-art performance on CASMI 2022 wet-lab standards (\(n=154\): 16.2\% Exact@1, 24.0\% Exact@10; Tier~A high-confidence 33.3\% Exact@1, 48.5\% Exact@10). Applied across 14,879 dark-matter spectra spanning 45 human gut isolates, 22 human clinical biofluids and mammalian liver, brain and plasma cohorts, ORBIT-MS resolves 5,088 spectra into 1,219 unique two-dimensional structures, of which 636 (52.2\%) are absent from PubChem (118M compounds), yielding 312 gut--human clinical MRM assays, 53 drug-like novel chemical entities (29 one-step synthesizable) and 310~K all-atom molecular dynamics-validated host receptor ligands (AhR, GPR119, FXR). Independent public wet-lab evidence corroborates these predictions through blind C18 retention--lipophilicity correlation (\(n=407\), \(\rho=0.720\), \(p=2.4\times 10^{-66}\)), in vivo antibiotic eradication in mice (up to 287-fold drop to zero), 45-species genotype--chemotype causality (SPF amides \(\text{OR}=10.2\), \(q=3.7\times 10^{-10}\)), ChEMBL nanomolar bioassay neighbours (32/53 NCEs, 319 assays \(\le 10\,\mu\text{M}\) down to 3.0~nM), and multi-laboratory recurrence across up to 207 independent MassIVE studies.
+Small molecules are the primary chemical currency of metabolism, host--microbiome signalling and human physiology, yet the vast majority of tandem mass spectra collected from biological samples remain structurally unannotated. Determining molecular structure directly from a tandem spectrum without a reference library---the small-molecule analogue of \textit{ab initio} protein structure prediction---has remained out of reach because combinatorial graph assembly explodes in complexity and constitutional isomers yield nearly indistinguishable fragments. Here we introduce ORBIT-MS, a self-improving computational framework that unifies gas-phase fragmentation physics with autonomous wake--sleep co-evolution. By aligning observed fragment ions to reusable chemical motifs and iteratively co-training molecular graph construction, forward fragmentation physics and counterfactual isomer verification, ORBIT-MS progressively expands the chemical space accessible from raw spectra. On molecule-disjoint benchmarks and blind external wet-lab standards (CASMI~2022), ORBIT-MS delivers a step change in accuracy---surpassing public spectral-library retrieval in blind \textit{de novo} elucidation while providing calibrated structural confidence. Applied across human gut isolates, clinical biofluids and mammalian organs, ORBIT-MS uncovers hundreds of previously undocumented small molecules absent from PubChem, connecting microbial biosynthesis to host receptors, clinical assays and independent public wet-lab evidence. ORBIT-MS establishes a general, scalable path from unannotated mass spectra to interpretable molecular chemistry.
 \end{orbitabstract}
 
 Tandem mass spectrometry (MS/MS) reveals the small-molecule composition of biological and clinical samples, yet most spectra acquired in untargeted metabolomics fail to match reference spectral libraries.\cite{daSilva2015,Alseekh2021} Public repositories have exposed a vast landscape of reproducible, unannotated chemical signals across human biofluids and host-associated microbiomes.\cite{Wang2016GNPS} Recovering exact two-dimensional (2D) molecular connectivity---or calibrated bounded isomer sets---directly from reference-unmatched spectra would unlock the chemical grammar and host-signalling functions of the dark metabolome.
