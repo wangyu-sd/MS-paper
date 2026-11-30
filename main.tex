@@ -66,7 +66,7 @@ By uniting physical fragmentation constraints with autonomous co-evolution, ORBI
 
 \begin{figure}[p]
 \centering
-\includegraphics[width=\textwidth]{figures/fig1_orbit_ms_method_framework.pdf}
+\includegraphics[width=\textwidth,height=0.68\textheight,keepaspectratio]{figures/fig1_orbit_ms_method_framework.pdf}
 \caption{\textbf{ORBIT-MS architecture and bidirectional physics co-evolution framework.}
 \textbf{a}, Overview of the World--Generator--Verifier (WGV) closed loop linking untargeted experimental MS/MS spectra, mass-matched substructure alignment (MMA), chemically constrained molecular graph construction (\(G\)), structure-conditioned 3-cut fragmentation prediction (\(W\)), and contrastive hard-isomer verification (\(V\)).
 \textbf{b}, Leak-free wake--sleep co-evolution across autonomous cycles, integrating paired real spectra (Wake), non-evaluation structure simulation (Sleep), and counterfactual failure-driven updates (Hindsight).
@@ -87,7 +87,7 @@ Controlled ablations and structural stratifications explain the physical origin 
 
 \begin{figure}[p]
 \centering
-\includegraphics[width=\textwidth]{figures/fig2_fragment_guided_elucidation.pdf}
+\includegraphics[width=\textwidth,height=0.66\textheight,keepaspectratio]{figures/fig2_fragment_guided_elucidation.pdf}
 \caption{\textbf{Zero-overlap benchmarking, blind CASMI 2022 transfer and mechanistic ablations of ORBIT-MS.}
 \textbf{a}, External SOTA landscape on official MassSpecGym TEST (\(n=17{,}556\)) comparing strict de novo ORBIT-MS, retrieval baselines (DreaMS, MIST), ORBIT+MIST fusion and known-formula de novo methods (DiffMS, FOAM, MS-GPT).
 \textbf{b}, External blind wet-lab transfer on CASMI 2022 positive-mode standards (\(n=154\)), showing overall de novo SOTA (16.2\% Exact@1, 24.0\% Exact@10) and Tier~A confidence stratification (33.3\% / 48.5\%).
@@ -108,7 +108,7 @@ Because microbial small molecules frequently act as endogenous ligands for host 
 
 \begin{figure}[p]
 \centering
-\includegraphics[width=\textwidth]{figures/fig3_dark_matter_discovery.pdf}
+\includegraphics[width=\textwidth,height=0.66\textheight,keepaspectratio]{figures/fig3_dark_matter_discovery.pdf}
 \caption{\textbf{Human and gut-microbiome dark-metabolome discovery atlas and host-receptor binding mechanisms.}
 \textbf{a--c}, Dark-matter elucidation funnel (3,592 spectra \(\to\) 1,315 resolved \(\to\) 356 unique 2D structures \(\to\) 163 PubChem-118M-absent NCEs), Circos chemotype organization and convex-hull chemical-space MDS.
 \textbf{d--g}, BiG-SCAPE-clustered enzymatic transformation network (616 one-step biochemical edges), cross-organ Sankey migration, and preclinical 8-dimension ADMET druggability profile of the 53 drug-like NCEs versus FDA-approved obeticholic acid.
@@ -127,7 +127,7 @@ Scaling frozen Cycle~7 inference to a 15,000-spectrum multi-organ atlas (14,879 
 
 \begin{figure}[p]
 \centering
-\includegraphics[width=\textwidth]{figures/fig4_autonomous_coevolution_atlas.pdf}
+\includegraphics[width=\textwidth,height=0.68\textheight,keepaspectratio]{figures/fig4_autonomous_coevolution_atlas.pdf}
 \caption{\textbf{Autonomous leak-free Cycle co-evolution, clinical translation, 15,000-spectrum multi-organ atlas and 310~K all-atom MD.}
 \textbf{a}, Leak-free Cycle progression across official zero-overlap MassSpecGym TEST (C0--C5, \(n=17{,}556\)) and the separate Paired CAL200 promotion gate (C6 \(\to\) C7a, \(n=200\)).
 \textbf{b,c}, Four-pillar co-evolution (MMA library 0 \(\to\) 31.5M, \(W\) mass precision, \(V\) hard-isomer win rate, Reach\(\to\)Top-1 conversion) and physics kinetics ranking ladder (\(H_0 \to +H_1 \to +H_2 \to \text{MS-Eq}\)).
@@ -158,7 +158,7 @@ Seventh, full-peak experimental GeMS MS/MS mirror spectra (Lead~1 \textit{B. bre
 
 \begin{figure}[p]
 \centering
-\includegraphics[width=\textwidth]{figures/fig5_independent_chemical_evidence.pdf}
+\includegraphics[width=\textwidth,height=0.68\textheight,keepaspectratio]{figures/fig5_independent_chemical_evidence.pdf}
 \caption{\textbf{Independent public wet-lab corroboration of ORBIT-MS dark-metabolome discoveries across seven orthogonal modalities.}
 \textbf{a}, Dual-cohort blind C18 retention time versus predicted cLogP (\texttt{MSV000088040} \(n=407\), \(\rho=0.720\), \(p=2.4\times 10^{-66}\); \texttt{MSV000085991} \(n=64\), \(\rho=0.643\), \(p=1.0\times 10^{-8}\)) with bootstrap 95\% CI and marginal KDEs.
 \textbf{b}, ChEMBL published wet-lab SAR landscape (32/53 NCEs matching 319 assays \(\le 10\,\mu\text{M}\), median \(\text{pIC}_{50}=6.30\), down to 3.0~nM) with similarity and potency marginal KDEs.
@@ -211,29 +211,29 @@ The authors declare \result{final competing-interests statement}.
 \clearpage
 \section*{Extended Data Figures}
 
-\begin{figure*}[htbp]
+\begin{figure}[p]
   \centering
-  \includegraphics[width=\textwidth]{figures/extended_data_fig1_mma_physics.pdf}
+  \includegraphics[width=\textwidth,height=0.66\textheight,keepaspectratio]{figures/extended_data_fig1_mma_physics.pdf}
   \caption*{\textbf{Extended Data Fig.~1 | Chemical-physics principles and multi-organ chemical space of mass-matched substructure alignment (MMA).} \textbf{a}, Morgan-fingerprint cosine t-SNE manifold of 2,334 top reusable MMA motifs alongside 134 Cycle~6 SwissLipids \texttt{libv5} novel lipid synthons (warm-clay diamonds), resolving seven major biochemical islands and lipid-frontier expansion. \textbf{b}, Radial chemical-grammar wheel of 35 named biochemical scaffolds showing \(\log_{10}\) MMA motif frequency (outer wedges) and six-organ dark-matter prevalence (inner ring). \textbf{c}, Clustered biological dot-plot of 28 concrete MMA motifs across six MassIVE organ cohorts (15k dark-matter atlas; dot size = organ prevalence, colour = organ specificity \(Z\)-score), exposing liver acyl/glycerol enrichment, brain phenolic/alkaloid enrichment, and antibiotic eradication of gut indole and pyrrole motifs. \textbf{d}, High-density 2D hexbin phase landscape of all 100,615 ion-formula keys plotting exact mass versus conditional Shannon entropy \(H(\text{motif}\mid\text{ion})\) (Zipf exponent \(\alpha=0.756\)) with five diagnostic low-entropy anchor ions highlighted. \textbf{e}, Per-molecule scatter and marginal KDE of all 400 unseen \texttt{test400} molecules showing MMA multi-peak union skeleton coverage (median 60.8\%) versus the Top-16 whole-isomer retrieval ceiling (21.6\%, \(n=1{,}000\)). \textbf{f}, Global three-stage alluvial panorama of the entire 4.23M-entry unified MMA library linking gas-phase CID cleavage mechanisms (Plain 69.9\%, H-shift 16.2\%, 3-Cut v2 8.9\%, Migration 5.0\%) through all eight biochemical motif classes to cyclic (33.8\%) versus acyclic (66.2\%) ring topology.}
-\end{figure*}
+\end{figure}
 
-\begin{figure*}[htbp]
+\begin{figure}[p]
   \centering
-  \includegraphics[width=\textwidth]{figures/extended_data_fig2_elucidation_anatomy.pdf}
+  \includegraphics[width=\textwidth,height=0.66\textheight,keepaspectratio]{figures/extended_data_fig2_elucidation_anatomy.pdf}
   \caption*{\textbf{Extended Data Fig.~2 | Blind external CASMI~2022 wet-lab transfer and hard-isomer physics discrimination anatomy.} \textbf{a}, Individual-compound landscape of all 154 blind positive-mode CASMI~2022 standards plotting forward-explained MS/MS intensity versus Top-1 Tanimoto similarity with 2D and marginal KDEs, illustrating selective Tier~A confidence (\(\ge 80\%\), \(n=33\): 33.3\% Exact@1, 48.5\% Exact@10). \textbf{b}, Complete \(360^\circ\) polar outcome wheel of all 154 blind CASMI~2022 compounds (outer spoke = Top-1 Tanimoto, inner ring = forward-explained intensity; 25 Exact@1, 37 Exact@10). \textbf{c}, Split-violin 3-cut explained-intensity distributions comparing true ground-truth isomers (left) against max-scoring same-formula decoys (right) across six biogenetic families (\(n=346\) molecule groups), demonstrating why counterfactual \(V+H_1/H_2\) verification is required beyond 3-cut intensity alone. \textbf{d}, Joint discrimination landscape of all 346 reached molecule groups comparing Official MIST* versus ORBIT-MS (\(\text{WGV}+H_1/H_2\)), highlighting 31 ORBIT-only physics rescues. \textbf{e}, ROC (AUROC) and Precision--Recall (AP with iso-\(F_1\) contours) across 26,678 scored candidate--isomer pairs comparing RRF (0.936 / 0.428), MIST* (0.895 / 0.294), ORBIT-MS (0.875 / 0.241), \(W\) 3-cut (0.765), \(V\) verifier (0.748) and No-MS2 (0.483). \textbf{f}, Biogenetic-family Top-1 Tanimoto ridgeline density distributions comparing ORBIT-MS against Official MIST* and MS-GPT across six natural-product classes.}
-\end{figure*}
+\end{figure}
 
-\begin{figure*}[htbp]
+\begin{figure}[p]
   \centering
-  \includegraphics[width=\textwidth]{figures/extended_data_fig3_wetlab_validation.pdf}
-  \caption*{\textbf{Extended Data Fig.~3 | Extended independent public wet-lab validation of dark-matter elucidation.}}
-\end{figure*}
+  \includegraphics[width=\textwidth,height=0.66\textheight,keepaspectratio]{figures/extended_data_fig3_microbiome_receptor_atlas.pdf}
+  \caption*{\textbf{Extended Data Fig.~3 | Strain-resolved gut microbiome chemistry, 4-receptor NCE docking atlas, clinical MRM map and 310~K MD phase stability.} \textbf{a}, Clustered biological dot-plot of 22 individual human gut bacterial isolates across seven chemical motif classes (dot size = strain prevalence, colour = strain specificity \(Z\)-score). \textbf{b}, Concentric \(360^\circ\) four-receptor docking atlas of all 53 PubChem-absent drug-like NCEs across human FXR, PXR, GPR119 and AhR (212 AutoDock Vina binding energies; outer sage ticks mark the 29 one-step synthesizable leads). \textbf{c}, 2D MRM transition phase map of 150 gut--human clinical MRM assays plotting precursor \(m/z\) versus Top-1 diagnostic product ion \(m/z\) with neutral-loss iso-lines (\(-\text{H}_2\text{O}\), \(-\text{CO}_2\), \(-\text{Hex}\)), coloured by biofluid class (black rings mark PubChem-absent NCEs). \textbf{d}, Oral bioavailability (TPSA versus cLogP) landscape overlaying all 53 drug-like NCEs onto the 2D KDE of all 1,219 elucidated 15k dark-matter structures with Egan/Veber HIA and BBB permeation ellipses. \textbf{e}, 310~K all-atom OpenMM MD free-energy phase basins (ligand heavy-atom RMSD versus pocket contacts \(<4\,\text{\AA}\)) for Lead~1--GPR119, Lead~2--FXR and Lead~3--AhR. \textbf{f}, Dual-track receptor backbone C\(\alpha\) RMSD stability (2.74--4.41\,\AA) and persistent polar hydrogen-bond contacts (\(<3.5\,\text{\AA}\)) across 100~ns 310~K all-atom MD.}
+\end{figure}
 
-\begin{figure*}[htbp]
+\begin{figure}[p]
   \centering
-  \includegraphics[width=\textwidth]{figures/extended_data_fig4_highorder_stats.pdf}
+  \includegraphics[width=\textwidth,height=0.66\textheight,keepaspectratio]{figures/extended_data_fig4_highorder_stats.pdf}
   \caption*{\textbf{Extended Data Fig.~4 | High-order statistical audit of autonomous co-evolution, multi-organ intersections, molecular dynamics and clinical translation.} \textbf{a}, Phase-space co-evolution trajectory (Candidate-pool Reach versus Reach\(\to\)Top-1 conversion with Exact@1 iso-contours) tracking official \texttt{C0}\(\to\)\texttt{C5} (\(n=17{,}556\)) and Paired CAL200 Gate \texttt{C6} (22.5\%) \(\to\) \texttt{C7a} (24.0\%) \(\to\) \texttt{C7b} (94.0\% Reach, 25.0\% Exact@1). \textbf{b}, UpSet intersection matrix of 1,219 unique 2D dark-matter structures across six MassIVE organ cohorts (warm clay = cross-organ shared structures). \textbf{c}, Six-organ ridgeline KDE density of forward-explained MS/MS intensity (medians 57--65\%). \textbf{d}, Raincloud distributions (half-violin, boxplot and raw frames) of 310~K all-atom OpenMM MD heavy-atom pocket contacts (\(<4\,\text{\AA}\)) for Lead~1--GPR119 (\(\mu=34.1\), 62\% H-bond), Lead~2--FXR (\(\mu=23.6\), 82\% H-bond) and Lead~3--AhR (\(\mu=23.5\), 68\% H-bond). \textbf{e}, Ward hierarchical clustered clinical MRM matrix (\(n=312\)) across eight human biofluids and five translational features with biofluid-class colour bar. \textbf{f}, Alluvial bottleneck decomposition of all 17,556 official test spectra separating reached Exact@1 (44.2\%), CID MS-isomorphic hard boundary (10.7\%), Verifier ranking gap (19.0\%) and 3-Cut pool gap (26.1\%), with the \(H_0\to +H_1\to +H_2\to\text{MS-Eq}\) Exact@1 cascade. \textbf{g}, 2D KDE oral drug-likeness landscape (MW versus QED) for 53 drug-like NCEs (29 one-step synthesizable, 52/53 Ro5 = 0) with marginal KDEs and the top one-step lead (QED 0.89).}
-\end{figure*}
+\end{figure}
 
 \bibliographystyle{unsrtnat}
 \bibliography{references}

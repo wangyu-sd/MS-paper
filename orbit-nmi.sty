@@ -60,6 +60,13 @@
 \renewcommand{\footrulewidth}{0pt}
 \fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\footnotesize\color{orbitmuted}\thepage}\renewcommand{\headrulewidth}{0pt}}
 
+% Compact Nature-style figure captions so full-page figures + legends never overflow a page.
+\AtBeginDocument{%
+  \@ifpackageloaded{caption}{%
+    \captionsetup{font={footnotesize,stretch=1.04},labelfont=bf,skip=5pt}%
+  }{}%
+}
+
 % Rule-delimited journal abstract, not a color-filled panel.
 \newenvironment{orbitabstract}{%
 \par\begingroup\small\setstretch{1.30}\setlength{\parindent}{0pt}%
