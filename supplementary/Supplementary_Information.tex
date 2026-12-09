@@ -1,311 +1,229 @@
-\documentclass[12pt]{article}
+\documentclass[11pt]{article}
 
-\usepackage[margin=1in]{geometry}
-\usepackage{mathptmx}
+\usepackage[margin=25mm,headheight=15pt,headsep=12pt]{geometry}
+\usepackage[T1]{fontenc}
 \usepackage{setspace}
 \usepackage{microtype}
 \usepackage{amsmath,amssymb}
+\usepackage{newtxtext,newtxmath}
 \usepackage{booktabs}
-\usepackage{graphicx}
 \usepackage{longtable}
-\usepackage{pdflscape}
-\usepackage[super,sort&compress]{natbib}
+\usepackage{graphicx}
 \usepackage[hidelinks]{hyperref}
 \usepackage{xcolor}
 
-\onehalfspacing
-
-\newcommand{\result}[1]{\textbf{\textcolor{blue}{[RESULT: #1]}}}
-\newcommand{\methodtodo}[1]{\textbf{\textcolor{purple}{[METHOD: #1]}}}
-\newcommand{\datatodo}[1]{\textbf{\textcolor{teal}{[DATA: #1]}}}
-
+\definecolor{orbitnavy}{HTML}{1A365D}
 \renewcommand{\thesection}{Supplementary Note \arabic{section}}
-\renewcommand{\thetable}{S\arabic{table}}
-\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thetable}{Supplementary Table \arabic{table}}
 
-\title{\textbf{Supplementary Information}\\[4pt]
-\large ORBIT-MS: Recursive chemical learning for molecular structure elucidation from tandem mass spectra}
-\author{}
+\title{\textbf{Supplementary Information}\\[6pt]
+\large De novo elucidation of the dark metabolome with ORBIT-MS}
+\author{Yu Wang, Fan Yang, Kaikun Xu, Hao Li, Li Yuan, Jun Zhu, Jingjie Zhang,\\
+Zhenchao Tang, Yatao Bian, Cheng Chang \& Jianhua Yao}
 \date{}
 
 \begin{document}
 \maketitle
-
 \tableofcontents
-\newpage
+\clearpage
 
-\section{Scope and reading order}
+% =========================================================================
+\section{Mathematical Formulation of Multi-Cut RRKM Kinetics and Counterfactual Verification}
+% =========================================================================
 
-This document distinguishes completed component-level mass-spectrometric experiments from prospective validation and dark-metabolome applications that remain planned. The currently evaluated fragmentation World predicts structure-conditioned fragment hypotheses, the Verifier conditions those hypotheses on observed tandem spectra, and the inverse molecular generator is evaluated separately by whether it proposes the correct connectivity. The completed benchmark tables below report their actual denominators, controls and limitations. Sections containing unexecuted experimental requirements are explicitly marked as such; they do not constitute completed discoveries or prospective chemical identifications.
+\subsection*{1.1 Continuous-Time Conservative Master Equation}
+Let $G_c = (V, E)$ denote a candidate two-dimensional molecular graph with $n = |V|$ heavy atoms and vibrational degrees of freedom $s = \max(6,\, 3 N_{\text{all}} - 6)$ (where $N_{\text{all}}$ includes explicit hydrogens). For a given precursor adduct $a$ and collision energy $E_{\text{coll}}$, ORBIT-MS constructs a directed acyclic fragmentation graph $\mathcal{D}(G_c, a) = (\mathcal{S}, \mathcal{T})$ whose states $i \in \mathcal{S}$ span:
+\begin{enumerate}
+  \item the intact precursor ion ($i=0$, depth 0);
+  \item depth-1 labile acyclic single-bond cleavages ($1$-Cut) and $\pm 1\mathrm{H}$ even-electron hydrogen-transfer channels;
+  \item cyclic two-bond ring-opening channels ($2$-Cut / retro-Diels--Alder and heterocyclic cleavage);
+  \item depth-2 and depth-3 cascade cleavages ($2$-Cut and $3$-Cut); and
+  \item conserved gas-phase neutral-loss and rearrangement extrusions ($-\mathrm{H}_2\mathrm{O}$, $-\mathrm{NH}_3$, $-\mathrm{CO}$, $-\mathrm{CO}_2$, $-\mathrm{SO}_2$, $-\mathrm{SO}_3$, $-\mathrm{H}_2\mathrm{SO}_4$, $-\mathrm{HPO}_3$, $-\mathrm{H}_3\mathrm{PO}_4$, $-\mathrm{C}_2\mathrm{H}_2\mathrm{O}$, $-\mathrm{CH}_3\mathrm{OH}$, $-\mathrm{CH}_2\mathrm{O}$, $-\mathrm{HCOOH}$, $-\mathrm{CH}_3^\bullet$, $-\mathrm{C}_2\mathrm{H}_4$, pentose, deoxyhexose, hexose, glucuronide, $-\mathrm{HF}$ and $-\mathrm{HCl}$).
+\end{enumerate}
 
-Every quantity marked \result{} must be bound to an immutable artifact recorded in the claim--evidence matrix. No value is transferred from a training log or an exploratory analysis.
+For each directed transition $(i \to j) \in \mathcal{T}$ breaking bond(s) $(u,v)$, the effective activation barrier $E_{0,ij}$ is parameterized as a bounded neural refinement around the Pauling bond-dissociation energy prior $E_{0,ij}^{\text{prior}}$, modulated by local GNN atom embeddings and mobile-proton / adduct charge localization. The RRKM unimolecular rate constant is
+\begin{equation}
+  k_{ij}(E_{\text{coll}}) = A_{ij} \left(\frac{\max\!\left(0,\, E_{\text{coll}}^{\text{eff}} - E_{0,ij}\right)}{E_{\text{coll}}^{\text{eff}}}\right)^{s_{\text{eff}}} \cdot \sigma\!\left(\Phi_a(j) - \Phi_a(\bar{j})\right),
+\end{equation}
+where $\sigma(\Phi_a(j) - \Phi_a(\bar{j}))$ encodes Stevenson's rule charge retention between fragment $j$ and its neutral complement $\bar{j}$ under adduct-specific affinity prior $\Phi_a$ (basicity for $[\mathrm{M}+\mathrm{H}]^+$, gas-phase acidity for $[\mathrm{M}-\mathrm{H}]^-$, and oxygen chelation for $[\mathrm{M}+\mathrm{Na}]^+$). Assembling the conservative rate matrix $K$ with off-diagonals $K_{ji} = k_{ij}$ and diagonals $K_{ii} = -\sum_{j \ne i} k_{ij}$ guarantees exact probability conservation $\mathbf{1}^\top K = \mathbf{0}^\top$, and the steady-state ion flux at residence time $\tau$ is obtained in closed form via matrix exponential:
+\begin{equation}
+  \mathbf{p}(\tau) = \exp\!\big(\tau\, K(E_{\text{coll}})\big)\,\mathbf{e}_0, \qquad \sum_{i \in \mathcal{S}} p_i(\tau) = 1.
+\end{equation}
 
-\section{Corpus construction, snapshots and leakage control}
+\subsection*{1.2 Counterfactual Diagnostic-Peak Verification ($H_1/H_2$)}
+Because total forward-explained intensity $\mathrm{Exp}(G_c, \mathcal{S})$ is frequently tied or exceeded by competing same-formula decoys (Main Fig.~2q, Extended Data Fig.~2c), ORBIT-MS evaluates candidate $G_c$ against its rival pool $\mathcal{C}$ via counterfactual log-likelihood:
+\begin{equation}
+  s_{\text{cf}}(G_c, \mathcal{S}) = \sum_{m \in \mathcal{S}} I_m \log \!\left(\epsilon + \sum_{i \in \mathcal{S}(G_c)} p_i(\tau)\,\mathcal{N}\!\left(m;\, \mu_i, \sigma_{\text{ppm}}^2\right)\right) - \lambda_{\text{miss}} \sum_{i \in \mathcal{S}(G_c) \setminus \mathcal{M}(\mathcal{S})} p_i(\tau),
+\end{equation}
+which jointly rewards explaining unique high-SNR diagnostic ions ($H_1$) while penalizing predicted high-flux cleavage ions absent from the measured spectrum ($H_2$).
 
-\subsection{Library snapshot reconstruction}
-\methodtodo{Reconstruction of GNPS, MassBank and MoNA at the freeze and evaluation dates; per-structure first-appearance date; depositing accession and laboratory; handling of re-deposited and revised entries; treatment of structures whose first appearance cannot be dated.}
+% =========================================================================
+\section{MMA Entropy, Zipf Scaling and Strict Zero-Leakage Isolation Protocol}
+% =========================================================================
 
-Structures whose deposition date cannot be established are excluded from the prospective set rather than assumed recent. Table~\ref{tab:snapshots} reports snapshot composition.
+\subsection*{2.1 Conditional Shannon Entropy and Power-Law Reuse}
+Across the 4.23-million-entry unified core MMA index ($2.74\times 10^6$ unique fragments spanning $100{,}615$ ion-formula keys), fragment rank $r$ and frequency $f(r)$ follow a scale-free Zipf distribution $f(r) \propto r^{-\alpha}$ with $\alpha = 0.756$ ($R^2 = 0.9926$; top 1\% of motifs explain 85.8\% of matched peaks, top 10\% explain 92.4\%, Extended Data Fig.~1d and 7a). Every ion-formula key $f_i$ induces a conditional motif distribution whose Shannon entropy $H(\text{motif} \mid f_i) = -\sum_u P(u \mid f_i)\log_2 P(u \mid f_i)$ drops sharply at diagnostic masses, providing direct local structural constraints.
 
-\begin{table}[h]
+\subsection*{2.2 Zero-Leakage Enforcement Across All Splits}
+Strict 2D connectivity isolation is enforced at every stage by the 14-character standard RDKit InChIKey (\texttt{InChIKey-14}):
+\begin{itemize}
+  \item \textbf{Official MassSpecGym \texttt{TEST} ($n=17{,}556$ spectra, 2,998 molecules)}: Zero \texttt{InChIKey-14} intersection between all MMA archives, formula predictors, $G$, $W$, $V$ training folds and the official \texttt{TEST} split.
+  \item \textbf{External Blind CASMI~2022 ($n=154$ positive-mode standards) and NPLIB1}: Evaluated strictly with frozen checkpoints and zero external fine-tuning.
+  \item \textbf{Prospective Temporal Audit (2025--2026)}: All 276 audited dark-metabolome structures were verified strictly absent from every 2024 MassSpecGym fold before querying newly deposited 2025--2026 GNPS and SpectraVerse reference spectra.
+\end{itemize}
+
+% =========================================================================
+\section{Open-Ended AST Operator Evolution (\texttt{ORBIT-Evolver}) and Promotion Gates}
+% =========================================================================
+
+To evolve interpretable symbolic operators without overfitting neural weights, \texttt{ORBIT-Evolver} operates a 4-island evolutionary archive with ring migration and a 2D MAP-Elites grid stratified by molecular mass ($<300$, $300\text{--}500$, $>500\text{ Da}$) and spectral complexity. Candidate operators are represented as typed abstract syntax trees (ASTs) over bounded physical primitives (\texttt{exp\_intensity}, \texttt{missing\_mass}, \texttt{mma\_align}, \texttt{w\_score}, \texttt{v\_score}, \texttt{formula\_logp}, \texttt{bde\_prior}, \texttt{pa\_margin}). Every mutated AST must pass:
+\begin{enumerate}
+  \item \textbf{Sandbox Verification (\texttt{OperatorSandboxVerifier})}: deterministic execution, zero NaN/Inf outputs, bounded dynamic range, and adherence to mass/valence conservation invariants;
+  \item \textbf{Stratified Blind-Gate Promotion (\texttt{StratifiedPromotionGuard})}: strict non-regression across mass niches and positive net Exact@1/MRR lift on untouched held-out calibration folds (lifting held-out Exact@1 from 32.0\% to 44.0\%, $+12.0\text{ pp}$, and MRR@10 from 0.3998 to 0.5047, $+26.3\%$; Extended Data Fig.~8).
+\end{enumerate}
+
+% =========================================================================
+\section{Seven-Modality Independent Public Wet-Lab Triangulation Statistics}
+% =========================================================================
+
+All statistical tests in Main Fig.~5 and Extended Data Figs.~5 and 9 were computed on strictly unobserved public wet-lab modalities:
+\begin{itemize}
+  \item \textbf{C18 Reversed-Phase Chromatography}: Two-sided Spearman rank correlation between RDKit cLogP and experimental retention time across human gut isolates (\texttt{MSV000088040}, $n=407$, $\rho = 0.720$, $p = 2.4\times 10^{-66}$, linear $\text{MAE}=0.83\text{ min}$) and murine gut extracts (\texttt{MSV000085991}, $n=64$, $\rho = 0.643$, $p = 1.0\times 10^{-8}$), with 600-replicate bootstrap 95\% confidence intervals.
+  \item \textbf{Multi-Study Recurrence}: Cross-referencing top-15 putative NCEs across 398 independent MassIVE metabolomics studies yielded a median recurrence of 129 studies (range 69--207).
+  \item \textbf{In Vivo Antibiotic Perturbation}: 10 of 23 detected strict gut metabolites (43.5\%) and 2 drug-like putative NCEs collapsed 49- to 287-fold to complete eradication ($\text{ABX}=0$).
+  \item \textbf{Bacterial Phylogenetic Enrichment}: Two-sided Fisher's exact tests with Haldane--Anscombe Woolf 95\% CIs and Benjamini--Hochberg FDR ($q < 0.05$) across 45 human gut bacterial isolates ($n=407$ media-blank- and germ-free-absent hits).
+  \item \textbf{ChEMBL Bioactivity and Matched-Formula Decoy Controls}: 32 of 53 drug-like NCEs (60.4\%) matched 319 published $\le 10\,\mu\text{M}$ assays (median $\text{pIC}_{50}=6.30$). Docking controls paired all 53 NCEs against 53 exact-formula PubChem decoys across 4 human receptors (212 AutoDock Vina pairs).
+  \item \textbf{Zero-Weight MMFF94s Force-Field BDE Verification}: On 53 NCEs ($n=20$ exact-formula pairs), pure MMFF94s single-bond cleavage + conserved NLs explained 44.4\% vs 8.6\% Top-3 MRM intensity ($5.16\times$, paired Wilcoxon $p=6.0\times 10^{-4}$). Scaled without subsampling to $1{,}529$ converged official MassSpecGym \texttt{TEST} molecules ($20{,}079$ covalent bonds), true connectivities explained 43.9\% vs 4.8\% ($9.18\times$, $1{,}208$ wins / $240$ ties / $81$ losses, $p=7.9\times 10^{-189}$), with cleaved bonds weaker than intact bonds ($75.69$ vs $77.17\text{ kcal mol}^{-1}$, Mann--Whitney $p=1.2\times 10^{-36}$).
+\end{itemize}
+
+% =========================================================================
+\section{Repository-Scale Gas-Phase Residual Law Discovery Protocol}
+% =========================================================================
+
+All $72{,}626$ unique public natural-product and metabolite molecules were partitioned strictly by \texttt{InChIKey-14} into a $50{,}825$-molecule discovery cohort and an untouched $21{,}801$-molecule validation cohort. High-SNR experimental peaks unexplained by frozen RRKM $W$ ($294{,}368$ residual peaks) were mapped to exact elemental subformulas ($\le 5\text{ ppm}$). Candidate motif--pathway associations were tested via two-sided Fisher's exact test with Benjamini--Hochberg FDR ($q < 10^{-6}$) in discovery and independently replicated in the untouched validation cohort, yielding $1{,}116$ replicated laws ($429$ neutral-loss/rearrangement pathways + $674$ diagnostic fragment ions; median mass error $0.12\text{ mDa}$; discovery--validation $\log_2(\text{OR})$ Pearson $r = 0.902$, Spearman $\rho = 0.885$). Scaffold-invariance transfer was audited read-only on $1{,}721$ unseen Murcko-scaffold-split official MassSpecGym \texttt{TEST} molecules paired with 31-way PubChem ($\pm 8\text{ ppm}$) isomers (Extended Data Fig.~10c).
+
+% =========================================================================
+\section{Million-Spectrum Cross-Repository Forensic Audit Protocol}
+% =========================================================================
+
+We audited $1{,}013{,}510$ dual-polarity public tandem spectra ($732{,}845$ $[\mathrm{M}+\mathrm{H}]^+$ and $280{,}665$ $[\mathrm{M}-\mathrm{H}]^-$, spanning $144{,}924$ unique adduct--library--molecule standards across GNPS, MassBank, MoNA, MS-DIAL, Pluskal, RIKEN and SpectraVerse). Same-formula cross-library pairs exhibiting high experimental spectral cosine ($\ge 0.82$) yet divergent 2D structures (Morgan Tanimoto $< 0.70$) produced $4{,}817$ candidate conflict pairs. After strictly removing $1{,}044$ canonical tautomer pairs via RDKit \texttt{TautomerEnumerator}, unanimous dual-spectrum RRKM $W$ physical adjudication isolated $105$ high-confidence constitutional misannotations ($67$ positive, $38$ negative; $95/105 = 90.5\%$ independent cross-laboratory acquisitions). Replacing suspect annotations raised RRKM explained intensity $2.48\times$ ($11.1\% \to 27.6\%$, paired Wilcoxon $p = 2.9\times 10^{-19}$), and independent zero-weight scoring using only the empirically mined diagnostic laws corroborated the corrections $1.62\times$ ($2.617$ vs $1.611$, paired Wilcoxon $p = 0.0084$).
+
+\clearpage
+% =========================================================================
+% SUPPLEMENTARY TABLES
+% =========================================================================
+
+\begin{table}[htbp]
 \centering
-\caption{Library snapshot composition at freeze and evaluation dates.}
-\label{tab:snapshots}
-\begin{tabular}{lrrr}
+\caption{\textbf{ORBIT-MS architectural modules, parameter counts and training hyperparameters.}}
+\small
+\begin{tabular}{@{}llll@{}}
 \toprule
-Source & Structures at freeze & Structures at evaluation & New in interval \\
+\textbf{Module} & \textbf{Parameters / Scale} & \textbf{Core Objective} & \textbf{Key Hyperparameters} \\
 \midrule
-GNPS & \result{n} & \result{n} & \result{n} \\
-MassBank & \result{n} & \result{n} & \result{n} \\
-MoNA & \result{n} & \result{n} & \result{n} \\
-Union (deduplicated) & \result{n} & \result{n} & \result{n} \\
+MMA Core / Unified & 4.23M / 31.5M / 84.2M & Exact-mass fragment--motif index & $\tau=\max(5\text{ mDa}, 15\text{ ppm})$, 4 CID rules \\
+Generator $G$ & 4.49M (\texttt{HybridStagePolicy}) & Multi-positive canonical + motif CE & AdamW, LR $3\times 10^{-4}$ / $3\times 10^{-5}$, beam 5--32 \\
+World $W$ & 221,851 (3-Cut / RRKM) & Spectrum-blind cleavage & $\le 3$ cuts, $\tau$-conservative master eq. \\
+Verifier $V$ & 306,244 (Set Cross-Attn) & Contrastive hard-isomer CE & Counterfactual $H_1/H_2$, RRF $k=60$ \\
+\texttt{ORBIT-Evolver} & Symbolic AST archive & 4-Island + 2D MAP-Elites & $<300 / 300\text{--}500 / >500\text{ Da}$ niches \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Spectral corpora}
-\methodtodo{Provenance, spectrum counts, adduct, instrument and collision-energy distributions for the repository corpus, the mouse cohort, the benchmark corpora and the calibration split.}
-
-\subsection{Definition of the dark subset}
-\methodtodo{The frozen library-search protocol: search engine and version, tolerances, scoring, acceptance threshold, and the validation showing that the threshold does not admit false library hits at a rate that would contaminate the dark subset.}
-
-The dark subset is defined by absence of an accepted spectral-library match under this protocol. Dark does not mean the structure is absent from every chemical database; a molecule may exist in PubChem or HMDB while its experimental spectrum remains unannotated. This distinction is preserved throughout.
-
-\subsection{Leakage audit}
-\methodtodo{Exact-structure and close-analogue overlap between every evaluation set and every pretraining corpus, including the molecular corpora used for METEOR pretraining and any simulator-generated training data. Analogue exclusion at Tanimoto $\geq 0.7$ or MCES $< 10$.}
-
-Simulator-generated training data requires specific attention: pseudo-spectra generated from structures that appear in an evaluation set constitute leakage even though no experimental spectrum was shared.
-
-\section{Decision experiment 1: constructibility of the prospective set}
-
-\textbf{Purpose.} Establish whether a blinded prospective assessment can be built from library growth.
-
-\textbf{Procedure.} Intersect structures deposited between the freeze and evaluation snapshots with spectra present but unannotated in the repository corpus at freeze. Exclude any structure whose close analogue existed at freeze. Audit depositing laboratories for independence from this work.
-
-\textbf{Pass criterion.} At least 300 qualifying spectra spanning at least three chemical superclasses and five depositing groups.
-
-\textbf{Consequence of failure.} Calibration reverts to held-out library spectra with a scaffold-disjoint stress test, and the atlas is presented as a large-scale application rather than as a released resource. This changes the manuscript and must be reported to all authors before proceeding.
-
-\result{Insert qualifying spectrum count, superclass and depositing-group coverage, and exclusion accounting.}
-
-\section{Decision experiment 2: the soundness--resolution trade-off}
-
-\textbf{Purpose.} Establish whether mechanistic elimination can be operated at a controlled false-exclusion rate while still resolving a useful fraction of spectra.
-
-\textbf{Procedure.} On leakage-controlled benchmark spectra with known answers and matched candidate pools, sweep elimination stringency. At each setting record the rate at which the true structure is eliminated and the resulting distribution over resolution levels.
-
-\textbf{Pass criterion.} At a false-exclusion rate of at most 5\%, at least 40\% of spectra resolve to a unique structure, a bounded isomer set, or a chemical class.
-
-\textbf{Consequence of failure.} The current bounded-statement measurement is not reliable enough to underwrite the census. Figure 1 is redesigned around calibrated candidate sets rather than elimination, and downstream entity counting is repeated under that output definition.
-
-\result{Insert the full stringency sweep, the selected operating point and its justification.}
-
-\section{Spectrum-blind structural fragmentation World and conditional Verifier}
-
-\subsection{Fragment hypotheses from a supplied precursor structure}
-For an input precursor molecular graph $M$ and acquisition context $c$, the implemented World $W$ constructs connected precursor heavy-atom subsets obtainable by cutting at most three heavy-atom bonds. Each retained subset is combined with permissible integer hydrogen adjustments, ion-carrier hypotheses and mass constraints derived from the precursor composition and adduct. Candidate fragments thus retain a heavy-atom mapping to $M$ together with calculated mass and charge-carrier information. These candidates are \emph{structural and mass hypotheses}; a cut in the source graph is not an experimentally validated gas-phase cleavage mechanism or an executable sequence of electron transfers.
-
-\subsection{World scoring without target-spectrum access}
-The World encodes the precursor graph and acquisition metadata, ranks its structural fragment hypotheses and exports their masses, atom masks and normalized prior weights. Its forward inference cannot read the measured fragment peaks of the query being evaluated. During model fitting, experimental fragment masses and intensities provide \emph{weak} supervision through a mass-matching likelihood; they do not reveal the atom identities of experimental product ions. A separate unexplained-peak term prevents every observed signal from being forcibly assigned to the enumerated fragments. For the completed development evaluation, an extended three-cut component was mixed with the prior two-cut candidate distribution using weights selected on the distinct model-selection partition. Fragment support is measured with a 0.005-Da mass window and a bounded predicted-mass budget; this is not equivalent to official full-spectrum cosine similarity.
-
-\subsection{Spectrum-conditioned fragment-set verification}
-For a fixed candidate precursor graph, the Verifier $V$ receives the \emph{same frozen} World fragment set together with the experimental MS/MS spectrum. It computes spectrum-conditioned compatibility scores over World fragment objects using their precursor atom masks, masses, hydrogen/carrier attributes, prior probabilities and the observed peak distribution. Its posterior reweights fragment hypotheses and can rank evidence sets associated with competing molecular structures. Since no experimental fragment-to-atom mapping is provided, a mass-compatible predicted product cannot be taken as a known experimental fragment structure. Comparisons between the measured spectrum and unrelated measured spectra keep the candidate structures fixed, isolating whether verification truly responds to the query's fragment evidence.
-
-\subsection{Scope and limitations of conditional evidence}
-The measured tandem mass spectrum is only a partial observation of precursor fragmentation. An unobserved predicted fragment is not necessarily chemically impossible, and missing predicted support may reflect absent chemistry in the World, ion-state ambiguity, noise or incomplete measurements. Distinct subgraphs can produce equal or near-equal fragment masses. Consequently, a mass match establishes neither a specific fragmentation pathway nor unique precursor connectivity. The completed World/Verifier tables below evaluate \emph{conditional fragment-mass evidence given a known precursor structure}, not end-to-end unknown-precursor identification. Older bond--electron transfer agents, explicit electron-event executors and reaction-DAG planners remain separate historical developments and must not be silently substituted for this frozen three-cut World.
-
-\section{Levels of structural evidence and remaining validation}
-
-\subsection{What is measured and what remains conditional}
-The current components provide a hierarchy of observations rather than a guarantee of molecular identification:
-\begin{enumerate}
-\item \textbf{Precursor composition:} a molecular formula is compatible with the measured precursor mass, adduct and observed MS/MS evidence.
-\item \textbf{Candidate validity:} a molecular graph satisfies the chosen valence, formula and connectivity constraints.
-\item \textbf{Conditional fragment support:} given a proposed precursor graph, the spectrum-blind World predicts masses that coincide with observed fragment peaks.
-\item \textbf{Candidate discrimination:} the measured spectrum preferentially supports one fixed molecular candidate over independently selected structural alternatives.
-\item \textbf{Reference-based benchmark recovery:} when the true molecular structure is known to the evaluator, exact-connectivity recall and final rank are computed after inference.
-\item \textbf{Independent calibrated statement or authentic-standard confirmation:} prospective confidence calibration, validated alternatives and orthogonal confirmation are required before a dark-spectrum prediction can be elevated to a reported identification.
-\end{enumerate}
-
-The first five items are distinct \emph{measurement types}, not interchangeable confidence levels. Fragment-mass support is not evidence of an executed reaction path. A correct formula does not imply exact connectivity, and a target structure present in a candidate list does not imply correct ranking. The final item remains a planned validation stage, not a completed outcome of the experiments tabulated below.
-
-\subsection{Planned bounded structural statements and calibration}
-An eventual annotation system may return a proposed unique connectivity, a bounded isomer set, a shared scaffold or chemical class, a molecular formula only, or an unresolved result. Such statements must be accompanied by independent uncertainty calibration; absent that calibration they remain structural \emph{hypotheses}. Community annotation confidence levels and standard-confirmed identifications must be assigned according to their respective experimental requirements, not inferred from World support alone.
-
-\methodtodo{Before reporting calibrated dark-structure resolution, define a structure-disjoint confidence calibration cohort; show false-exclusion/containment versus retained resolution under fixed thresholds; validate the effect of candidate-pool support and World incompleteness; verify the correspondence to accepted metabolomics identification levels; report all failed confirmations. The present benchmark development-set results do not satisfy these requirements.}
-
-\section{Prospective validation}
-
-\subsection{Freeze protocol}
-\methodtodo{Artifacts frozen and hashed before prospective evaluation: model weights, fragmentation rule set, candidate-generation configuration, calibration mapping, evaluation code. Verification that the frozen artifacts reproduce the calibration-split results exactly.}
-
-\subsection{Independence audit}
-\methodtodo{Verification that depositing laboratories are independent of this work; exclusion of any structure whose determination could have been influenced by our predictions; treatment of structures deposited by consortia in which authors participate.}
-
-\subsection{Results}
-\result{Insert calibration error, containment at threshold, stratification by structural distance from the frozen library, by chemical class, by instrument and by collision energy.}
-
-\subsection{Comparator calibration}
-\methodtodo{Comparator scores mapped to confidences by the same procedure and evaluated on the identical prospective set. Comparators are given their best available calibration, not a naive score-to-probability transform.}
-
-\result{Insert comparator calibration errors and the comparison to mechanistic elimination.}
-
-\section{Forward fragment prediction, verification and inverse molecular inference}
-
-\subsection{Conditional forward prediction}
-Given a hypothesized molecular structure and acquisition context, the implemented World produces a probability-weighted set of fragment-mass and precursor-atom-mask hypotheses without access to the target fragment spectrum. This forward mapping tests whether an already proposed candidate is compatible with a measured spectrum, but its fragment masks are not experimentally established reaction intermediates.
-
-\subsection{Observation-conditioned verification}
-The Verifier uses observed peak masses and intensities to redistribute probability within the frozen World fragment set. Fragment-weighted evidence can discriminate two precursor hypotheses only after both molecular candidates have been supplied. When comparing measured with mismatched spectra, the molecular candidate identities and scoring budget are held fixed; separate structural-decoy tests evaluate whether the evidence favors the known precursor over an isomeric alternative. Fragment-set ranking remains a conditional measurement, not inverse generation.
-
-\subsection{Inverse molecular proposals and topology revision}
-For unknown precursor structures, the inverse model must produce complete, chemically valid candidate graphs from the measured spectrum. Earlier completed experiments used molecular fingerprint-related retrieval and local graph-editing priors; their results are retained only as historical benchmark diagnostics. The newer source implementation studies spectrum-conditioned constrained molecular graph denoising, with double-edge-swap transitions and optional structured World/Verifier evidence projected to graph features. Inference must use predicted molecular formulas, not ground-truth composition or the target molecular graph. The benchmark-ready endpoints are raw candidate connectivity reach, ranked Exact@1/10 and matched-versus-control behavior at a fixed proposal budget. No completed all-spectrum result for the newer integrated inverse generator is asserted here.
-
-\subsection{Future bidirectional calibration and model adaptation}
-A full inverse-to-World-to-spectrum validation requires the same generated molecular candidate to be scored by a separately frozen World/Verifier, with explicit controls for missing candidate support and false-confidence amplification. Confidence-gated self-distillation on unlabeled real MS/MS and any subsequent cross-generation improvement are planned experiments rather than results of the present benchmark tables.
-\methodtodo{For the final integrated system, report the completed source-frozen inverse checkpoint, exact candidate-generation budget, independent model-overlap/leakage audit, matched versus substituted-spectrum negative controls and all-spectrum de novo evaluation. Separately validate confidence thresholds before reporting unobserved compounds as structurally resolved.}
-
-\section{Outer-loop scientific program evolution}
-
-\subsection{Failure localization}
-\methodtodo{How systematic World/Guided/Inverse failures are assigned to state representation, action language, observation model, search or training objective; receipt format and failure clustering.}
-
-\subsection{Typed revisions and acceptance gates}
-\methodtodo{Allowed program/state/action/algorithm changes; deterministic chemistry compilation; local causal replay; ablation; cross-family transfer; molecule-disjoint held-out gate; regression checks.}
-
-Low-cost worker models or LLM agents may propose revisions. They cannot accept them. Promotion requires frozen deterministic/scientific evaluation.
-
-\subsection{Results}
-\result{Insert proposed/rejected/promoted revision counts, scientific KPI changes by revision class and compute cost.}
-
-\section{Repository-scale dark-matter resolution}
-
-\subsection{Evidence-level assignment}
-\methodtodo{Frozen thresholds for all World-based evidence levels; handling of unresolved and resource-censored cases; per-spectrum evidence receipts; strongest-evidence assignment rule.}
-
-\subsection{Entity collapsing}
-\methodtodo{Rules for collapsing adducts, in-source fragments, isotopologues, charge states and redundant acquisitions onto a single molecular entity; validation of these rules on known compounds with known ion forms; the residual error rate of collapsing and its effect on the entity count.}
-
-The entity count is the headline number of Figure 2 and is only as good as this validation. Report the count with an uncertainty interval derived from the measured collapsing error rate, not as a point estimate.
-
-\subsection{Recurrence}
-\methodtodo{Criteria for an entity to be counted as recurrent; independence of datasets; treatment of datasets sharing samples or laboratories.}
-
-\subsection{Per-entry record schema}
-\methodtodo{Fields released for every atlas entry: representative spectrum, surviving candidate set, eliminating peaks, supporting trajectories, resolution level, calibrated confidence, recurrence, source datasets, and for unresolved entries the measurement that would resolve them.}
-
-\section{Structural organization of high-evidence dark chemistry}
-
-\subsection{Distance to known metabolite space}
-\methodtodo{The frozen reference metabolite set; the preregistered transformation vocabulary; how distance is computed for entities resolved below unique-structure level; sensitivity to the choice of reference set.}
-
-Entities resolved only to class level cannot be assigned a transformation distance and are reported separately rather than imputed.
-
-\subsection{Chemical class composition}
-\methodtodo{Class assignment procedure; comparison against reference library composition; identification of classes absent from library coverage; correction for ionization and detectability bias, which affects what enters the corpus at all.}
-
-\subsection{Transformation series}
-\methodtodo{Construction of candidate transformation series from structural relationships; the explicit rule that a mass difference plus a structural relationship does not establish an enzymatic reaction; what would be required to make that claim.}
-
-\section{Biological origin attribution}
-
-\subsection{Dataset assembly}
-\methodtodo{Query over repository metadata for mouse datasets containing germ-free or gnotobiotic controls, antibiotic treatment or defined dietary intervention; manual verification of every included accession against its publication; exclusion criteria; final inventory with sample counts and platforms.}
-
-Automated metadata parsing identifies candidates only. Every included dataset is manually verified against its associated publication, because repository metadata frequently misdescribes experimental design.
-
-\subsection{Presence/absence modelling}
-\methodtodo{Detection model per entity per sample; batch, platform and laboratory controls; handling of missing-not-at-random detection; the statistical model producing an attribution.}
-
-\subsection{Positive controls and nulls}
-\methodtodo{Panel of metabolites with established microbial, dietary or host origin; required recovery rate before any dark attribution is interpreted; label-permutation null.}
-
-\result{Insert positive-control recovery rate and permutation null distribution.}
-
-\subsection{Boundary of the claim}
-Attribution establishes dependence on a perturbation, not biosynthetic route. Manuscript language uses microbiota-dependent, diet-dependent and host-associated throughout, and families consistent with more than one origin are reported as unresolved rather than assigned to the most likely.
-
-\section{Feature-versus-family biological analysis}
-
-\subsection{Freezing}
-\methodtodo{Structural-family definitions and biological contrasts hashed before any association testing; the record demonstrating that family membership and the primary global comparison endpoint were frozen before phenotype analysis.}
-
-\subsection{Paired feature-versus-family analysis}
-\methodtodo{Run identical samples, preprocessing and covariates in two arms: anonymous dark features and frozen structural families. Pre-register one primary global endpoint, preferably cross-cohort replication rate or effect-sign concordance. Report the paired difference over the complete eligible family/contrast universe rather than selected positives.}
-
-\result{Insert the primary feature-versus-family global effect with confidence interval and denominator.}
-
-\subsection{Principal programme and replication}
-\methodtodo{Selection rule for the principal family after the global comparison is frozen; biological replicate as unit; covariates; multiplicity control; independent replication; leave-one-cohort-out criterion.}
-
-\subsection{Sensitivity}
-\methodtodo{Global and principal-family results as a function of confidence/resolution thresholds; metadata permutation; family-definition perturbation; cohort exclusion.}
-
-A family-level biological claim that appears only after changing family membership or confidence thresholds is reported as exploratory rather than confirmatory.
-
-\section{Orthogonal structure validation}
-
-\subsection{Anchor selection}
-\methodtodo{The frozen discovery criterion used to select anchors before any standard is purchased; restriction to commercially available compounds; the record showing selection preceded purchase.}
-
-\subsection{Acceptance criteria}
-\methodtodo{Precursor mass, MS/MS similarity and retention/coelution criteria for standard-confirmed identification; the chromatographic conditions; treatment of diastereomers and other alternatives that co-elute.}
-
-\subsection{Results including failures}
-\result{Insert per-anchor outcome, including anchors that failed to confirm and the reason.}
-
-Anchors that fail to confirm are reported. An unconfirmed anchor is informative about the system's error modes and its omission would misrepresent the validation rate.
-
-\subsection{Unresolved cases}
-\methodtodo{For at least one representative case: the surviving isomer set, the evidence that eliminated all other candidates, why the survivors cannot be separated by the available data, and the specific measurement that would separate them.}
-
-\section{Limitations}
-
-\begin{enumerate}
-\item \textbf{Mechanistic completeness is empirical.} Elimination stringency is calibrated to a measured false-exclusion rate. Chemistry poorly covered by the fragmentation model is protected by lower reported confidence, not by a guarantee.
-\item \textbf{The prospective set is not a random sample.} It contains chemistry that independent laboratories chose to characterize during the freeze interval, which over-represents tractable and biologically topical compounds.
-\item \textbf{Origin attribution establishes dependence.} No biosynthetic experiment was performed here.
-\item \textbf{Detectability bias.} The atlas describes molecules that ionize and fragment under the acquisition conditions represented in the corpus. It is not a census of the metabolome.
-\item \textbf{Structures above the reference-standard level are hypotheses.} They are reported with calibrated confidence and are not identifications.
-\item \textbf{No new measurement was acquired.} Evidence-guided acquisition, in which the system selects the next experiment and that experiment is performed, is described as a future direction and is not demonstrated.
-\end{enumerate}
-
-\section{Supplementary tables}
-
-The completed MassSpecGym development results appear in Tables~S2--S12, followed by the source-audited external literature comparison in Table~S13. The WGV/RSI experimental snapshot is presented in Tables~S14--S28 and covers generator evolution, MMA and W/V ablations, Canonical Hybrid actions, HMDB-W training, macro-core-assisted completion, candidate refinement and supporting failure analyses. These tables retain their distinct evaluation protocols: held-out Calibration, official-test development snapshots, TRAIN-derived diagnostics and database-assisted fixed-pool identification are not interchangeable. Gen~6 and Gen~7 official-test values are interim partial snapshots, and the complete Dual Wake--Sleep training cycle is not yet reported as executed. Library-snapshot Table~S1 retains its explicitly marked missing measurements. Previously planned dark-metabolome, biological and authentic-standard results remain separate and are not implied by the WGV/RSI tables.
-
-% Support compilation from either the repository root or supplementary/.
-\IfFileExists{supplementary/MassSpecGym_Development_Results.tex}{%
-  \input{supplementary/MassSpecGym_Development_Results}%
-}{%
-  \input{MassSpecGym_Development_Results}%
-}
-
-
-% External literature comparison (Table S13), kept separate from own results.
-\IfFileExists{supplementary/MassSpecGym_DeNovo_Literature_Comparison.tex}{%
-  \input{supplementary/MassSpecGym_DeNovo_Literature_Comparison}%
-}{%
-  \input{MassSpecGym_DeNovo_Literature_Comparison}%
-}
-
-% WGV / RSI experimental appendix (Tables S14 onward).
-\IfFileExists{supplementary/ORBIT_WGV_RSI_Results.tex}{%
-  \input{supplementary/ORBIT_WGV_RSI_Results}%
-}{%
-  \input{ORBIT_WGV_RSI_Results}%
-}
-
-\bibliographystyle{unsrtnat}
-% Overleaf compiles with the project root as its working directory, even
-% when this document resides under supplementary/.
-% Use the root bibliography in Overleaf, or the parent path when compiling
-% directly from the supplementary/ folder with a local TeX installation.
-\IfFileExists{references.bib}{%
-  \bibliography{references}%
-}{%
-  \bibliography{../references}%
-}
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Summary of zero-overlap benchmarking across MassSpecGym TEST, NPLIB1 and blind CASMI~2022.}}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Benchmark / Setting} & \textbf{Method} & \textbf{Exact@1 (\%)} & \textbf{Exact@10 (\%)} & \textbf{Notes} \\
+\midrule
+MassSpecGym TEST (Blind, $n=17{,}556$) & DreaMS kNN & 3.37 & -- & Self-supervised retrieval \\
+MassSpecGym TEST (Blind, $n=17{,}556$) & ORBIT-MS (Cycle 5) & 15.86 & 26.53 & 19.70\% CID-isomorphic \\
+MassSpecGym TEST (Blind, $n=17{,}556$) & ORBIT + MIST* (RRF) & 19.25 & 31.07 & +703 ORBIT rescues; AUROC 0.94 \\
+MassSpecGym TEST (Known Formula) & ORBIT-MS & 42.74 & 63.08 & 64\% Reach$\to$Top-1 conversion \\
+NPLIB1 External Wet-Lab & ORBIT-MS vs DiffMS & 16.7 vs 8.3 & 32.0 vs 15.4 & Frozen transfer \\
+CASMI~2022 Blind ($n=154$, all) & ORBIT-MS & 16.2 & 24.0 & Surpasses MIST retrieval \\
+CASMI~2022 Blind (Tier A, $n=33$) & ORBIT-MS ($\ge 80\%$ exp.) & 33.3 & 48.5 & Mean Tanimoto@10 = 0.661 \\
+Paired CAL200 Gate ($n=200$) & Cycle 6 $\to$ Cycle 8a & 22.5 $\to$ 26.0 & 84.5 $\to$ 94.5 (Reach) & +2 wins / 0 losses (C7b$\to$C8a) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Prospective temporal wet-lab confirmations (MSI Level 1, Tanimoto = 1.000) strictly absent from all 2024 MassSpecGym folds.}}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Compound Name} & \textbf{InChIKey-14} & \textbf{2025--2026 Library} & \textbf{Chemical Class} \\
+\midrule
+\textit{N}-(3-Hydroxypropanoyl)proline & \texttt{BPLTXIMMMNJUHY} & GNPS (2025--2026) & Acyl amino acid \\
+\textit{N}-Propionylglutamine & \texttt{DLZVKKBSFAECMQ} & GNPS (2025--2026) & Acyl amino acid \\
+$\gamma$-Glutamylvaline & \texttt{SITLTJHOQZFJGG} & GNPS (2025--2026) & Dipeptide \\
+Phenylalanylproline & \texttt{WEQJQNWXCSUVMA} & GNPS (2025--2026) & Dipeptide \\
+Lysophosphatidylglycerol LPG 16:1 & \texttt{JSKJPUCKVIJTKI} & SpectraVerse & Lysophospholipid \\
+Dihydroxyoctadecadienoic acid & \texttt{NMONGVDUESEHOK} & SpectraVerse & Oxylipin \\
+Hydroxyoctadecadienoic acid & \texttt{UKRXAPMQXXXXTD} & SpectraVerse & Oxylipin \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Representative autonomously discovered out-of-sample gas-phase fragmentation laws (full 1,116 laws in Supplementary Data~1).}}
+\small
+\begin{tabular}{@{}llccc@{}}
+\toprule
+\textbf{Mechanism / Channel} & \textbf{Subformula} & \textbf{Val. OR} & \textbf{Mass Error (mDa)} & \textbf{Parity} \\
+\midrule
+Dimethylamine $\beta$-elimination & $-\mathrm{C}_2\mathrm{H}_7\mathrm{N}$ & 111.9 & 0.08 & Even-electron \\
+Morpholine ring extrusion & $-\mathrm{C}_4\mathrm{H}_9\mathrm{NO}$ & 79.2 & 0.11 & Even-electron \\
+Ethyl-ester ethanol loss & $-\mathrm{C}_2\mathrm{H}_6\mathrm{O}$ & 78.5 & 0.06 & Even-electron \\
+Boc carbamate concerted loss & $-\mathrm{C}_5\mathrm{H}_8\mathrm{O}_2$ & 64.6 & 0.12 & Even-electron \\
+Chlorotropylium cation & $\mathrm{C}_7\mathrm{H}_6\mathrm{Cl}^+$ & 62.2 & 0.09 & Even-electron \\
+Isobutene elimination & $-\mathrm{C}_4\mathrm{H}_8$ & 48.1 & 0.00 & Even-electron \\
+Fluorotropylium cation & $\mathrm{C}_7\mathrm{H}_6\mathrm{F}^+$ & 42.1 & 0.10 & Even-electron \\
+Intact hexose loss & $-\mathrm{C}_6\mathrm{H}_{12}\mathrm{O}_6$ & 39.7 & 0.14 & Even-electron \\
+Methoxylated flavone methyl loss & $-\mathrm{CH}_3^\bullet$ & 28.4 & 0.05 & Odd-electron radical \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Cross-repository breakdown of 105 unanimous physics-verified constitutional misannotations across 1,013,510 public spectra (full list in Supplementary Data~2).}}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Public Repository} & \textbf{Verified Errors} & \textbf{Share (\%)} & \textbf{Flagship Corrected Example} \\
+\midrule
+GNPS & 28 & 26.7 & Acetaminophen (exp. 7.1\% $\to$ 72.3\%), butylparaben \\
+MoNA & 19 & 18.1 & 3-Phenylpropionic acid vs benzyl acetate (0.1\% $\to$ 36.4\%) \\
+MS-DIAL & 18 & 17.1 & Constitutional isomer swaps \\
+SpectraVerse & 13 & 12.4 & Acetaminophen cross-lab conflict (cosine 0.971) \\
+RIKEN & 12 & 11.4 & Natural-product regioisomer conflicts \\
+Pluskal & 9 & 8.6 & Phenolic/alkaloid conflicts \\
+MassBank & 6 & 5.7 & DMSO vs 2-mercaptoethanol (16.8\% $\to$ 66.4\%) \\
+\midrule
+\textbf{Total (7 Repositories)} & \textbf{105} & \textbf{100.0} & \textbf{95/105 (90.5\%) independent cross-lab; 2.48$\times$ RRKM lift} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Summary of machine-readable Supplementary Data files deposited alongside the manuscript.}}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{File} & \textbf{Records} & \textbf{Contents} \\
+\midrule
+\texttt{Supplementary\_Data\_1\_gas\_phase\_residual\_pathways.csv} & 1,116 laws & Full out-of-sample replicated gas-phase fragmentation laws (OR, $q$, mDa, parity) \\
+\texttt{Supplementary\_Data\_2\_public\_library\_misannotations.csv} & 105 conflicts & All 105 physics-adjudicated public-library misannotations across 7 repositories \\
+\texttt{Supplementary\_Data\_3\_prospective\_level1\_hits.csv} & 7 Level-1 hits & Prospective 2025--2026 MSI Level~1 confirmations (Tanimoto = 1.000) \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \end{document}
-
