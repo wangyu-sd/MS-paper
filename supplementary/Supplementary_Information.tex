@@ -197,21 +197,42 @@ Methoxylated flavone methyl loss & $-\mathrm{CH}_3^\bullet$ & 28.4 & 0.05 & Odd-
 
 \begin{table}[htbp]
 \centering
-\caption{\textbf{Cross-repository breakdown of 105 unanimous physics-verified constitutional misannotations across 1,013,510 public spectra (full list in Supplementary Data~2).}}
+\caption{\textbf{Full-scale repository breakdown of 1,453 physics-verified constitutional misannotations across 2,538,424 authoritative reference spectra spanning 10 public libraries (full catalogue in Supplementary Data~2; 1,441/1,453 = 99.2\% Tier~A independent acquisitions; 1,439/1,453 = 99.0\% strict non-ring-chain scaffold errors; zero-neural-weight cleavage proof $p=1.7\times 10^{-34}$; propagating across 41.95M biological spectra into 314/410 = 76.6\% MassIVE studies / 67,722 non-blank spectra).}}
 \small
 \begin{tabular}{@{}lccc@{}}
 \toprule
-\textbf{Public Repository} & \textbf{Verified Errors} & \textbf{Share (\%)} & \textbf{Flagship Corrected Example} \\
+\textbf{Public Repository} & \textbf{Verified Errors} & \textbf{Share (\%)} & \textbf{Audit Scope \& Independent Corroboration} \\
 \midrule
-GNPS & 28 & 26.7 & Acetaminophen (exp. 7.1\% $\to$ 72.3\%), butylparaben \\
-MoNA & 19 & 18.1 & 3-Phenylpropionic acid vs benzyl acetate (0.1\% $\to$ 36.4\%) \\
-MS-DIAL & 18 & 17.1 & Constitutional isomer swaps \\
-SpectraVerse & 13 & 12.4 & Acetaminophen cross-lab conflict (cosine 0.971) \\
-RIKEN & 12 & 11.4 & Natural-product regioisomer conflicts \\
-Pluskal & 9 & 8.6 & Phenolic/alkaloid conflicts \\
-MassBank & 6 & 5.7 & DMSO vs 2-mercaptoethanol (16.8\% $\to$ 66.4\%) \\
+Enveda-180 & 801 & 55.1 & Within- \& cross-library conflicts (multi-cut $39.9\% \to 67.6\%$) \\
+GNPS & 298 & 20.5 & \textit{N}-acetylserotonin (7-lib witness), acetaminophen, butylparaben \\
+Pluskal / MSnLib & 161 & 11.1 & High-propagation entries (97--175 MassIVE studies each) \\
+MoNA & 69 & 4.7 & 3-Phenylpropionic acid vs benzyl acetate ($0.1\% \to 36.4\%$) \\
+MS-DIAL & 46 & 3.2 & Constitutional regioisomer swaps \\
+RIKEN & 41 & 2.8 & Natural-product regioisomer conflicts (nerolidol, 6-lib witness) \\
+SpectraVerse & 20 & 1.4 & Acetaminophen cross-lab conflict (cosine 0.971) \\
+MassBank & 15 & 1.0 & DMSO vs 2-mercaptoethanol ($16.8\% \to 66.4\%$) \\
+DrugPlus & 2 & 0.1 & Cross-repository drug isomer conflicts \\
 \midrule
-\textbf{Total (7 Repositories)} & \textbf{105} & \textbf{100.0} & \textbf{95/105 (90.5\%) independent cross-lab; 2.48$\times$ RRKM lift} \\
+\textbf{Total (10 Repositories)} & \textbf{1,453} & \textbf{100.0} & \textbf{321 multi-lib witnesses; 94.4\% specificity; $p=2.3\times 10^{-239}$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{First-principles quantum-mechanical \texttt{GFN2-xTB} tight-binding DFT vertical homolytic BDE audit across 1,333 covalent bonds in 168 unseen Official MassSpecGym \texttt{TEST} molecules (zero neural weights, zero empirical bond-energy tables; overall cleaved vs intact: $124.99$ vs $131.94\text{ kcal mol}^{-1}$, $\Delta = -6.95\text{ kcal mol}^{-1}$, one-sided Mann--Whitney $p=2.0\times 10^{-20}$; Spearman $\rho=-0.261$ vs peak intensity, $p=3.8\times 10^{-22}$).}}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Covalent Bond Type} & \textbf{Cleaved ($n$)} & \textbf{Intact ($n$)} & \textbf{Cleaved Mean BDE (kcal\,mol$^{-1}$)} & \textbf{Intact Mean BDE (kcal\,mol$^{-1}$)} \\
+\midrule
+C--C & 141 & 580 & 131.26 & 135.67 \\
+C--N & 157 & 161 & 127.42 & 131.68 \\
+C--O & 53 & 135 & 124.13 & 130.18 \\
+C--S & 16 & 39 & 91.26 & 93.56 \\
+N--S & 9 & 5 & 96.60 & 99.41 \\
+\midrule
+\textbf{All Bonds (168 unseen mols)} & \textbf{397} & \textbf{936} & \textbf{124.99} & \textbf{131.94} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -225,7 +246,7 @@ MassBank & 6 & 5.7 & DMSO vs 2-mercaptoethanol (16.8\% $\to$ 66.4\%) \\
 \textbf{File} & \textbf{Records} & \textbf{Contents} \\
 \midrule
 \texttt{Supplementary\_Data\_1\_gas\_phase\_residual\_pathways.csv} & 1,116 laws & Full out-of-sample replicated gas-phase fragmentation laws (OR, $q$, mDa, parity) \\
-\texttt{Supplementary\_Data\_2\_public\_library\_misannotations.csv} & 105 conflicts & All 105 physics-adjudicated public-library misannotations across 7 repositories \\
+\texttt{Supplementary\_Data\_2\_public\_library\_misannotations.csv} & 1,453 conflicts & All 1,453 physics-adjudicated public-library misannotations across 10 repositories \\
 \texttt{Supplementary\_Data\_3\_prospective\_level1\_hits.csv} & 7 Level-1 hits & Prospective 2025--2026 MSI Level~1 confirmations (Tanimoto = 1.000) \\
 \bottomrule
 \end{tabular}
