@@ -14,7 +14,8 @@
 
 \definecolor{orbitnavy}{HTML}{1A365D}
 \renewcommand{\thesection}{Supplementary Note \arabic{section}}
-\renewcommand{\thetable}{Supplementary Table \arabic{table}}
+\renewcommand{\tablename}{Supplementary Table}
+\renewcommand{\thetable}{\arabic{table}}
 
 \title{\textbf{Supplementary Information}\\[6pt]
 \large De novo elucidation of the dark metabolome with ORBIT-MS}
@@ -68,7 +69,7 @@ Across the 4.23-million-entry unified core MMA index ($2.74\times 10^6$ unique f
 Strict 2D connectivity isolation is enforced at every stage by the 14-character standard RDKit InChIKey (\texttt{InChIKey-14}):
 \begin{itemize}
   \item \textbf{Official MassSpecGym \texttt{TEST} ($n=17{,}556$ spectra, 2,998 molecules)}: Zero \texttt{InChIKey-14} intersection between all MMA archives, formula predictors, $G$, $W$, $V$ training folds and the official \texttt{TEST} split.
-  \item \textbf{External Blind CASMI~2022 ($n=154$ positive-mode standards) and NPLIB1}: Evaluated strictly with frozen checkpoints and zero external fine-tuning.
+  \item \textbf{External CASMI~2022 and NPLIB1.} We evaluated frozen checkpoints without external fine-tuning. For the 154 positive-mode CASMI~2022 standards, the generator received the reference molecular formula and 16 candidates per spectrum underwent final scoring.
   \item \textbf{Zero-Shot Negative-Mode \([\mathrm{M}-\mathrm{H}]^-\) Blind Benchmark ($n=300$ unseen wet-lab standards)}: Strictly absent from every 2024 MassSpecGym fold; evaluated zero-shot with frozen positive-mode-trained RRKM \(W\) plus deprotonation-acidity priors against up to 31-way exact-formula isomers (26.0\% Exact@1, 57.0\% Exact@5, 75.0\% Exact@10, MRR 0.4085; 50.3\% vs 34.3\% explained intensity; reciprocal spectrum-swap 25/34 positive, 73.5\%, one-sided Wilcoxon \(p=3.1\times 10^{-4}\)).
   \item \textbf{Prospective Temporal Audit (2025--2026)}: All 276 audited dark-metabolome structures were verified strictly absent from every 2024 MassSpecGym fold before querying newly deposited 2025--2026 GNPS and SpectraVerse reference spectra.
 \end{itemize}
@@ -136,23 +137,32 @@ Verifier $V$ & 306,244 (Set Cross-Attn) & Contrastive hard-isomer CE & Counterfa
 
 \begin{table}[htbp]
 \centering
-\caption{\textbf{Summary of zero-overlap benchmarking across MassSpecGym TEST, NPLIB1 and blind CASMI~2022.}}
-\small
-\begin{tabular}{@{}lcccc@{}}
+\caption{\textbf{Structure recovery across evaluation settings.} MassSpecGym results use 17,556 test spectra. Both CASMI~2022 rows use the reference molecular formula. Tier~A requires at least 80\% explained intensity.}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.18}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}llrrl@{}}
 \toprule
-\textbf{Benchmark / Setting} & \textbf{Method} & \textbf{Exact@1 (\%)} & \textbf{Exact@10 (\%)} & \textbf{Notes} \\
+\textbf{Dataset} & \textbf{Method} & \textbf{Exact@1 (\%)} & \textbf{Exact@10 (\%)} & \textbf{Notes} \\
 \midrule
-MassSpecGym TEST (Blind, $n=17{,}556$) & DreaMS kNN & 3.37 & -- & Self-supervised retrieval \\
-MassSpecGym TEST (Blind, $n=17{,}556$) & ORBIT-MS (Cycle 5) & 15.86 & 26.53 & 19.70\% CID-isomorphic \\
-MassSpecGym TEST (Blind, $n=17{,}556$) & ORBIT + MIST* (RRF) & 19.25 & 31.07 & +703 ORBIT rescues; AUROC 0.94 \\
-MassSpecGym TEST (Known Formula) & ORBIT-MS & 42.74 & 63.08 & 64\% Reach$\to$Top-1 conversion \\
-NPLIB1 External Wet-Lab & ORBIT-MS vs DiffMS & 16.7 vs 8.3 & 32.0 vs 15.4 & Frozen transfer \\
-CASMI~2022 Blind ($n=154$, all) & ORBIT-MS & 16.2 & 24.0 & Surpasses MIST retrieval \\
-CASMI~2022 Blind (Tier A, $n=33$) & ORBIT-MS ($\ge 80\%$ exp.) & 33.3 & 48.5 & Mean Tanimoto@10 = 0.661 \\
-Unseen Public $[\mathrm{M}-\mathrm{H}]^-$ ($n=300$) & Frozen $W$ (zero-shot) & 26.0 & 75.0 & 57.0\% E@5; MRR 0.4085; swap $p=3.1\times 10^{-4}$ \\
-Paired CAL200 Gate ($n=200$) & Cycle 6 $\to$ Cycle 8a & 22.5 $\to$ 26.0 & 84.5 $\to$ 94.5 (Reach) & +2 wins / 0 losses (C7b$\to$C8a) \\
+MassSpecGym & DreaMS kNN & 3.37 & 10.56 & No formula supplied \\
+MassSpecGym & ORBIT-MS (cycle 5) & 15.86 & 26.53 & No formula supplied \\
+MassSpecGym & MIST* & 18.28 & 29.61 & Fixed pool \\
+MassSpecGym & ORBIT + MIST* & 19.25 & 31.07 & Fixed-pool rank fusion \\
+MassSpecGym & ORBIT-MS & 42.74 & 63.08 & Known formula, 64\% conversion \\
+\midrule
+NPLIB1 ($n=813$) & ORBIT-MS & 16.7 & 32.0 & Frozen transfer \\
+NPLIB1 & DiffMS & 8.3 & 15.4 & Reference method \\
+CASMI~2022 ($n=154$) & ORBIT-MS & 16.2 & 24.0 & 38 references in the final pools \\
+CASMI~2022 ($n=33$) & ORBIT-MS, Tier~A & 33.3 & 48.5 & Mean Tanimoto@10 of 0.661 \\
+$[\mathrm{M}-\mathrm{H}]^-$ ($n=300$) & Frozen $W$ & 26.0 & 75.0 & Exact@5 of 57.0\%, MRR of 0.4085 \\
+\midrule
+CAL200 ($n=200$) & Cycle 6 $\to$ 8a & $22.5\to26.0$ & -- & Reach rose from 84.5\% to 94.5\% \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
+\par\smallskip
+\raggedright Allowing CID-equivalent structures gave 19.70\% recovery for cycle~5, reported separately from exact connectivity. The negative-mode swap test gave $p=3.1\times10^{-4}$. On CAL200, cycle~8a gained two correct top-ranked assignments and lost none relative to cycle~7b.
 \end{table}
 
 \begin{table}[htbp]
