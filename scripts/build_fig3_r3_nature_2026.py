@@ -34,6 +34,7 @@ ARTIFACT_DIR = Path("/root/.gemini/antigravity-cli/brain/46bb4635-e6ad-4632-be8a
 FULL_DIR = ORBIT_ROOT / "outputs/paper_fullscale_20261215/batch2_full_test_256way"
 MANIFEST_FULL = FULL_DIR / "official_256way_manifest_FULL.jsonl"
 ORBIT_FULL = FULL_DIR / "orbit_full_2522_per_mol.jsonl"
+ORBIT_DUAL_FULL = FULL_DIR / "orbit_ensemble_wv82_wv12_full_2522_per_mol.jsonl"
 MIST_FULL = FULL_DIR / "mist_full_2522_per_mol.jsonl"
 ICEBERG_FULL = FULL_DIR / "iceberg_full_2522_per_mol.jsonl"
 FIORA_FULL = FULL_DIR / "fiora_full_2522_per_mol.jsonl"
@@ -204,6 +205,7 @@ def _load_genuine_exp_ce_buckets() -> tuple[dict[float, np.ndarray], int]:
 
 def build_figure() -> None:
     o_map = _load_map(ORBIT_FULL)
+    od_map = _load_map(ORBIT_DUAL_FULL)
     m_map = _load_map(MIST_FULL)
     i_map = _load_map(ICEBERG_FULL)
     fi_map = _load_map(FIORA_FULL)
@@ -212,19 +214,20 @@ def build_figure() -> None:
     dr_map = _load_map(DREAMS_FP_FULL)
     ds_map = _load_map(DEEPSETS_FULL)
 
-    common_ids = sorted(set(o_map) & set(m_map) & set(i_map) & set(fi_map) & set(sl_map) & set(j_map) & set(dr_map) & set(ds_map))
+    common_ids = sorted(set(o_map) & set(od_map) & set(m_map) & set(i_map) & set(fi_map) & set(sl_map) & set(j_map) & set(dr_map) & set(ds_map))
     n_mol = len(common_ids)
     assert n_mol >= 2500
 
     rows = []
     for sid in common_ids:
-        ro, rm, ri, rfi = o_map[sid], m_map[sid], i_map[sid], fi_map[sid]
+        ro, rod, rm, ri, rfi = o_map[sid], od_map[sid], m_map[sid], i_map[sid], fi_map[sid]
         rsl, rj, rdr, rds = sl_map[sid], j_map[sid], dr_map[sid], ds_map[sid]
         rows.append({
             "id": sid, "prec_mz": float(ro["prec_mz"]), "max_train_tan": float(ro["max_train_tan"]),
             "random": float(ro["random"]), "empty": float(ro["empty_spec"]), "shift0p05": float(ro["shift_0p05da"]),
             "w_no_ce": float(ro["w_no_ce"]), "w_ce": float(ro["w_ce"]),
             "w_ce_mma_base": float(ro["w_ce_mma_base"]), "orbit_evo": float(ro["w_ce_mma_evo"]),
+            "orbit_dual": float(rod["ce_rrf_k10"]),
             "top1_conf_base": float(ro["top1_conf_base"]),
             "mist": float(rm["mist_rank"]), "mist_fp": float(rm["mist_fp_rank"]),
             "iceberg": float(ri["iceberg_ppm_rank"]), "fiora": float(rfi["fiora_rank"]),
@@ -233,6 +236,7 @@ def build_figure() -> None:
         })
 
     o_rk = np.array([r["orbit_evo"] for r in rows])
+    od_rk = np.array([r["orbit_dual"] for r in rows])
     ob_rk = np.array([r["w_ce_mma_base"] for r in rows])
     wce_rk = np.array([r["w_ce"] for r in rows])
     wnoce_rk = np.array([r["w_no_ce"] for r in rows])
@@ -283,26 +287,27 @@ def build_figure() -> None:
     # =========================================================================
     ax_a = fig.add_axes([0.046, Y1_BOT, 0.168, Y1_H])
     ax_a_box = fig.add_axes([0.252, Y1_BOT, 0.144, Y1_H])
-    _place_header(fig, 0.046, Y1_TOP, "a", "256-way full-TEST benchmark (10 models, n = 2,522)", letter_dx=0.030)
+    _place_header(fig, 0.046, Y1_TOP, "a", "256-way full-TEST benchmark (11 models, n = 2,522)", letter_dx=0.030)
 
     _style_ax(ax_a, "both")
     ks = np.array([1, 2, 3, 5, 7, 10, 15, 20, 30, 50])
     series_a = [
-        ("ORBIT+Evo",    "orbit_evo", TEAL,     "-",  4.2, 9),
-        ("MIST Contr.*", "mist",      TERRA,    "-",  3.0, 8),
-        ("MIST-FP*",     "mist_fp",   PLUM,     "-",  2.5, 7),
-        ("JESTR (2025)", "jestr",     OCHRE,    "-",  2.7, 7),
-        ("SpecLib 5-NN", "speclib5",  NAVY,     "-.", 2.4, 6),
-        ("DreaMS-FP",    "dreams_fp", MOSS,     "--", 2.4, 5),
-        ("DeepSets+F.",  "deepsets",  SLATE,    "-.", 2.3, 4),
-        ("+0.05 Da",     "shift0p05", SIENNA,   ":",  2.4, 4),
-        ("FIORA v1.0*",  "fiora",     REF_GRAY, ":",  2.3, 3),
-        ("ICEBERG 2.1",  "iceberg",   REF_GRAY, "--", 2.3, 2),
+        ("ORBIT Dual-W", "orbit_dual", TEAL,     "-",  4.2, 10),
+        ("ORBIT+Evo",    "orbit_evo",  TEAL_LT,  "--", 2.6, 9),
+        ("MIST Contr.*", "mist",       TERRA,    "-",  3.0, 8),
+        ("MIST-FP*",     "mist_fp",    PLUM,     "-",  2.4, 7),
+        ("JESTR (2025)", "jestr",      OCHRE,    "-",  2.6, 7),
+        ("SpecLib 5-NN", "speclib5",   NAVY,     "-.", 2.3, 6),
+        ("DreaMS-FP",    "dreams_fp",  MOSS,     "--", 2.3, 5),
+        ("DeepSets+F.",  "deepsets",   SLATE,    "-.", 2.2, 4),
+        ("+0.05 Da",     "shift0p05",  SIENNA,   ":",  2.3, 4),
+        ("FIORA v1.0*",  "fiora",      REF_GRAY, ":",  2.3, 3),
+        ("ICEBERG 2.1",  "iceberg",    REF_GRAY, "--", 2.3, 2),
     ]
     cdf_cache = {}
     for lbl, key, col, ls, lw, zo in series_a:
         vals = np.array([r[key] for r in rows])
-        if key in ("orbit_evo", "mist"):
+        if key in ("orbit_dual", "mist"):
             m_c, lo_c, hi_c = _boot_cdf_ci(vals, ks, n_boot=140)
             ax_a.fill_between(ks, lo_c, hi_c, color=col, alpha=0.14, linewidth=0, zorder=zo - 1)
         else:
@@ -310,17 +315,17 @@ def build_figure() -> None:
         cdf_cache[key] = m_c
         t1 = (vals <= 1.0).mean() * 100.0
         ax_a.plot(ks, m_c, color=col, linestyle=ls, linewidth=lw, label=f"{lbl} ({t1:.1f}%)", zorder=zo)
-        if key == "orbit_evo":
+        if key == "orbit_dual":
             for km, idx_k in ((1, 0), (5, 3), (10, 5)):
-                ax_a.scatter([km], [m_c[idx_k]], s=38, facecolor="#FFFFFF", edgecolor=TEAL, linewidth=1.9, zorder=10)
-            ax_a.text(4.6, m_c[3] + 3.2, f"{m_c[3]:.1f}%", fontsize=7.8, fontweight="bold", color=TEAL, ha="right", va="bottom", path_effects=HALO)
-            ax_a.text(9.6, m_c[5] + 3.2, f"{m_c[5]:.1f}%", fontsize=7.8, fontweight="bold", color=TEAL, ha="right", va="bottom", path_effects=HALO)
+                ax_a.scatter([km], [m_c[idx_k]], s=38, facecolor="#FFFFFF", edgecolor=TEAL, linewidth=1.9, zorder=11)
+            ax_a.text(4.6, m_c[3] + 3.0, f"{m_c[3]:.1f}%", fontsize=7.8, fontweight="bold", color=TEAL, ha="right", va="bottom", path_effects=HALO)
+            ax_a.text(9.6, m_c[5] + 3.0, f"{m_c[5]:.1f}%", fontsize=7.8, fontweight="bold", color=TEAL, ha="right", va="bottom", path_effects=HALO)
         elif key == "mist":
             for km, idx_k in ((5, 3), (10, 5)):
                 ax_a.scatter([km], [m_c[idx_k]], s=26, facecolor="#FFFFFF", edgecolor=TERRA, linewidth=1.5, zorder=9)
-    ax_a.fill_between(ks, cdf_cache["mist"], cdf_cache["orbit_evo"], color=TEAL, alpha=0.14, linewidth=0, zorder=1)
-    d_t5 = cdf_cache["orbit_evo"][3] - cdf_cache["mist"][3]
-    ax_a.text(2.0, 82.0, f"+{d_t5:.1f} pp @T5", fontsize=7.6, fontweight="bold", color=TEAL, ha="left", va="center", path_effects=HALO)
+    ax_a.fill_between(ks, cdf_cache["mist"], cdf_cache["orbit_dual"], color=TEAL, alpha=0.14, linewidth=0, zorder=1)
+    d_t5 = cdf_cache["orbit_dual"][3] - cdf_cache["mist"][3]
+    ax_a.text(1.6, 84.0, f"+{d_t5:.1f} pp @T5", fontsize=7.6, fontweight="bold", color=TEAL, ha="left", va="center", path_effects=HALO)
     ax_a.set_xscale("log")
     ax_a.set_xticks([1, 5, 10, 50]); ax_a.set_xticklabels(["1", "5", "10", "50"])
     ax_a.set_yticks([0, 25, 50, 75, 100])
@@ -333,16 +338,16 @@ def build_figure() -> None:
 
     _style_ax(ax_a_box, "y")
     box_models = [
-        ("ORBIT",   o_rk,  TEAL),
+        ("Dual-W",  od_rk, TEAL),
+        ("ORBIT",   o_rk,  TEAL_LT),
         ("MIST*",   m_rk,  TERRA),
         ("JESTR",   j_rk,  OCHRE),
         ("M-FP*",   mf_rk, PLUM),
         ("DreaMS",  dr_rk, MOSS),
         ("SpecLib", sl_rk, NAVY),
         ("DeepS.",  ds_rk, SLATE),
-        ("Shift",   sh_rk, SIENNA),
     ]
-    ax_a_box.axhline(np.log10(np.median(o_rk)), color=TEAL, linestyle=":", linewidth=1.0, alpha=0.65, zorder=1)
+    ax_a_box.axhline(np.log10(np.median(od_rk)), color=TEAL, linestyle=":", linewidth=1.0, alpha=0.65, zorder=1)
     rng_pts = np.random.default_rng(2026)
     for xi, (_, raw_rk, col_b) in enumerate(box_models):
         lrk = np.log10(raw_rk)
