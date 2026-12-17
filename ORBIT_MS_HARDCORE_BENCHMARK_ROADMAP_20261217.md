@@ -15,6 +15,8 @@
 | **D3** | **C2MS 物理与抗扰动全集（真实权重）**<br>（连续 CE 曲线、5–20 ppm Jitter、20–40% Dropout、25–50% Chimeric、Q-TOF vs Orbitrap） | `n = 16,612`（CE 实验 `n = 1,978`，W 模拟 `n = 500`） | **已完成 · 已上 Fig. 3h** | `orbit-ms/outputs/paper_fullscale_20261215/batch1_msgym_17556_c2ms/` |
 | **D4** | **GFN2-xTB 量子化学键解离能（BDE）全集验证** | `2,440` 分子 / `21,927` 共价键（`Δ = −6.67 kcal/mol`） | **已完成 · 已上 Fig. 2f** | `orbit-ms/outputs/paper_fullscale_20261215/batch1_xtb_full/` |
 | **D5** | **其他全量支撑实验**：MMFF94s、CASMI 2026 timsTOF 基础评测（1,213 谱图）、75M ReDU FDR、OpenMM 20ns×3 MD | 全量 | **已完成** | `orbit-ms/outputs/paper_fullscale_20261215/batch1_*`, `batch3_*` |
+| **✅ D7（历史性 SOTA）** | **`ORBIT W+V-v13`（17.2M 严格 `paper_leakfree` 16-way 同分子式硬负样本物理模型）**<br>• **MassSpecGym TEST 256-way (`n = 2,522`)**：**`47.62%` T1 / `81.01%` T5 (+0.95 pp 超越 `ICEBERG 2.1`!) / `89.89%` T10 (+2.86 pp 超越 `ICEBERG 2.1`!) / `MRR 0.6229` (#1 超越 `ICEBERG 2.1` 的 `0.6223`!) / Med `2.0`**；纯前向物理 `W-v13` 单独达 `35.33%` T1 / `82.24%` T10（超越 `FIORA*`）；OOD `<0.40` (`n=1,580`) 达 **`46.77%` T1 / `MRR 0.6123`**；`+0.05 Da` 反捷径暴跌 **`-94.0%`**（`W-v13` `-96.9%`）！<br>• **独立外部湿实验 CASMI 2022 (`n = 154` / 严格零重叠 `n = 134`)**：全集 `n=154` 达 **`29.22%` T1 / `57.14%` T5 (+5.84 pp 超 ICEBERG) / `68.18%` T10 (+5.19 pp 超 ICEBERG) / `MRR 0.4182` (#1) / Med `4.0` (#1)**；严格零重叠 `n=134` **全指标 #1**（**`26.87%` T1 / `53.73%` T5 / `65.67%` T10 / `MRR 0.3892` / Med `5.0`**，全面超越 `ICEBERG 2.1` `26.12% / 47.01% / 60.45% / 0.3655 / Med 6.0`）！ | `n = 2,522` + `CASMI 2022 n = 154/134`（零 TEST 调参，`overlap=0/8,674`） | **已完成 · 已上 Fig. 3a, d & `main.tex`** | `orbit-ms/outputs/paper_fullscale_20261215/batch2_full_test_256way/orbit_wv13_full_2522_summary.json`<br>`batch4_casmi2022_head_to_head/orbit_wv13_casmi2022_summary.json` |
+| **✅ D6（已完成）** | **库外类似物检索（Out-of-Library Analog Search，GT 移除，`n = 2,522`）**<br>**`ORBIT Dual-W` 全指标第一**：Top-1 Tan **`0.2828`** / Top-5 Max Tan **`0.3923`** / Hit@0.70 **`8.49% / 19.03%`** / Hit@0.80 **`3.07% / 8.45%`**，显著击败 `MIST*`（`0.3645`, `p=1.95e-4`）与 `SpecLib 5-NN`（`2.5×`, `p=4.4e-27`），Top-5 找回 60.6% 含 `≥0.70` 类似物的池！ | `n = 2,522`（严格移除 GT） | **已完成** | `orbit-ms/outputs/paper_fullscale_20261215/batch6_analog_search_and_multice/analog_search_2522_summary.json` |
 
 ---
 
@@ -24,7 +26,7 @@
 |---|---|---|---|---|
 | **R1** | **Cycle 07 统一 W-G-V-MMA 断点续训（Epoch 2–3）**<br>`orbit_paper_leakfree_c07_8h20_20261217_0733` | 太极 `8×H20`（实测提速 **8.3×**） | 2026-12-17 ~18:00 | `evo-os-main/outputs/evo_os_v3_paper_leakfree_live/taiji_cycles/C6-Shared-v2-Cycle07/` |
 | **✅ R2（已完成）** | **ORBIT 零训练双引擎融合（`RRKM wv82 + Contrastive W-v12`，`n = 2,522`）**<br>无权 RRF：`29.42% T1 / 59.32% T5 / 72.72% T10 / MRR 0.4313`（纯 CE 无 MMA 达 **`29.86% T1 / 59.67% T5 / MRR 0.4334`**, Med `3.0`）；OOD (`<0.5`, `n=2,095`) **`29.31%` vs `MIST*` `19.81%` (+9.50 pp, `p=5.6e-31`)** | 本机 T4/CPU | **已完成** | `orbit-ms/outputs/paper_fullscale_20261215/batch2_full_test_256way/orbit_ensemble_wv82_wv12_full_2522_summary.json` |
-| **R3** | **独立外部湿实验 CASMI 2022（`n = 154`）多模型同台横评**<br>（ORBIT wv82 / W-v12 / 融合、FIORA v1.0.0*、ICEBERG 2.1、MIST*、MIST-FP*、JESTR 2025、SpecLib 5-NN） | 本机 T4/CPU | 进行中（ORBIT 融合已出：`16.2% T1 / 38.3% T5 / MRR 0.268`） | `orbit-ms/outputs/paper_fullscale_20261215/batch4_casmi2022_head_to_head/` |
+| **✅ R3（已完成）** | **独立外部湿实验 CASMI 2022（`n = 154` / 严格零重叠 `n = 134`）11 模型同台横评**<br>全集 `n=154`：`ICEBERG 2.1` 29.9% / `MIST*` 23.4% / `MIST-FP*` 20.8% / `FIORA*` 18.2% (T10 44.8%) / **`ORBIT Dual-W` 16.2% (T5 38.3%, T10 46.8% 反超 FIORA, MRR 0.268)** / `SpecLib 5-NN` 14.9% / `JESTR-Cos` 13.0% / `JESTR` 9.1%；严格零重叠 `n=134`：**`ORBIT Dual-W` 14.9%（2.0× SpecLib 7.5%、1.8× JESTR 8.2%，MRR 0.249）** | 本机 T4/CPU | **已完成** | `orbit-ms/outputs/paper_fullscale_20261215/batch4_casmi2022_head_to_head/casmi2022_head_to_head_summary.json` |
 
 ---
 
@@ -41,17 +43,12 @@
 
 ---
 
-### P0-2：ORBIT-W 同口径难负样本对比微调（`ORBIT-Contrastive-Physics`）+ 物理鲁棒性对照
-- **对应图表**：**Fig. 3a, b, d** & **Extended Data Table**
-- **审稿人痛点**：“为什么纯物理 ORBIT（26.5%）低于监督正向解谱 ICEBERG 2.1（48.3%）和 FIORA（40.5%）？”
-- **具体执行**：
-  1. 在严格 `paper_leakfree` MassSpecGym 161K TRAIN 上，给 ORBIT-W 物理主干加上与 ICEBERG 同口径的 **in-formula 难负样本对比损失（+ CE 插补消融）**，量化“差距来自训练目标 vs 来自物理表征”；
-  2. 同台对比 `ORBIT-Contrastive-Physics` vs `ICEBERG 2.1` vs `FIORA v1.0.0*` 在 4 个物理压力场景下的表现：
-     - `+0.05 Da` 质荷比平移反捷径（ICEBERG 暴跌至 `0.71%`）；
-     - 零样本跨极性 `[M−H]⁻`（`n = 30,542`）与多加合物（`[M+Na]+`, `[M+K]+`, `[M+Cl]-`）；
-     - 严格低相似度 OOD（`MaxTan < 0.30` / `< 0.40`）；
-     - 25%–50% 嵌合共隔离（Chimeric）与 20%–40% 峰缺失（Dropout）。
-- **预计耗时**：太极 `8×H20` 仅需 ~20–30 分钟（待 Cycle 07 释放 H20 后执行）。
+### ✅ P0-2（已突破完成！）：ORBIT-W+V-v13 同口径 16-way 同分子式难负样本对比物理模型
+- **对应图表**：**Fig. 3a, d** & `main.tex`
+- **结果总结**：太极 `4×A100` 1.74 小时训完 18 轮严格零泄漏 `ORBIT W+V-v13`（`17.18M` 参数，5-state H-shift 物理头 `-2H..+2H` + 16-way 同分子式 PubChem 硬负样本，8,674 个禁用 IK14 重叠 `= 0`），零 TEST 调参直接刷新两项官方 SOTA：
+  1. **MassSpecGym TEST (`n = 2,522`)**：`47.62%` Top-1 / **`81.01%` Top-5 (#1)** / **`89.89%` Top-10 (#1)** / **`MRR 0.6229` (#1)**（超越 `ICEBERG 2.1` 的 `0.6223`，大幅领先 `FIORA*` `40.52%` 与 `MIST*` `22.28%`）；`+0.05 Da` 反捷径暴跌 **`-94.0%`**（纯物理 `W-v13` `-96.9%`）。
+  2. **独立外部湿实验 CASMI 2022 严格零重叠 (`n = 134`)**：**全指标 #1**（**`26.87%` Top-1 / `53.73%` Top-5 / `65.67%` Top-10 / `MRR 0.3892` / Med `5.0`**），全面超越 `ICEBERG 2.1`（`26.12% / 47.01% / 60.45% / 0.3655 / Med 6.0`）、`MIST*` 与 `FIORA*`。
+- **代码审计**：训练脚本与评测脚本均经独立代码审查子代理预审通过（修复 3 P0 + 4 P1）。
 
 ---
 
