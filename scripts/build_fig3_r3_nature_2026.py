@@ -573,7 +573,8 @@ def build_figure() -> None:
     ax_e = fig.add_axes([0.414, Y2_BOT, 0.120, Y2_H])
     ax_e_hm = fig.add_axes([0.540, Y2_BOT, 0.122, Y2_H])
     _style_ax(ax_e, "x")
-    _place_header(fig, 0.414, Y2_TOP, "e", "Cross-adduct (134K; [M−H]− swap 91.0%)", letter_dx=0.040)
+    swap_pct = float(adduct_full_json["negmode_reciprocal_swap"]["win_rate"]) * 100.0
+    _place_header(fig, 0.414, Y2_TOP, "e", f"Cross-adduct (134K; [M−H]− swap {swap_pct:.1f}%)", letter_dx=0.040)
 
     adduct_order = [
         ("[M+H]+",     "[M+H]+ (92K)",  TEAL),
@@ -625,7 +626,9 @@ def build_figure() -> None:
     ax_e_hm.set_yticks([]); ax_e_hm.tick_params(length=0)
     for sp in ax_e_hm.spines.values():
         sp.set_color(INK); sp.set_linewidth(1.2)
-    ax_e_hm.set_xlabel("Q-TOF 71.2% · Orb 53.6%", labelpad=3, fontsize=8.2)
+    qtof_pct = float(adduct_full_json["by_instrument"]["qtof"]["exact_at_1"]) * 100.0
+    orb_pct = float(adduct_full_json["by_instrument"]["orbitrap"]["exact_at_1"]) * 100.0
+    ax_e_hm.set_xlabel(f"Q-TOF {qtof_pct:.1f}% · Orb {orb_pct:.1f}%", labelpad=3, fontsize=8.2)
 
     # =========================================================================
     # ROW 2, PANEL f — Paired Advantage vs Mass (+Per-Bin n & Mean ΔMRR + Multi-Baseline Stats)
