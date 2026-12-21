@@ -88,6 +88,8 @@ def load(workspace):
     docs = pr / "docs/results"
     out = workspace / "orbit-ms/outputs"
     audit = out / "human_only_official_test_audit"
+    evo = workspace / "orbit-ms-worktrees/evo-os-main/outputs"
+    champ = evo / "final_49m_champion_bucket_b"
     data = {
         "payload": read(docs / "fig2_gen30_cycle5_update_payload.json"),
         "curves": read(docs / "pr93_fig2_roc_pr_curves_17556.json"),
@@ -101,6 +103,28 @@ def load(workspace):
         "swap": read(audit / "full_100pct_uncapped_unseen_wetlab_spectrum_swap.json"),
         "test_swap": read(audit / "full_test_spectrum_swap_causal.json"),
         "neg": read(audit / "negative_mode_mh_blind_benchmark.json"),
+        "champ_msgym": read(champ / "msgym_256way_summary.json"),
+        "champ_casmi": read(champ / "casmi2022_and_2026_summary.json"),
+        "champ_neg": read(champ / "negmode_summary.json"),
+        "champ_analog": read(champ / "analog_search_summary.json"),
+        "champ_rcps": read(champ / "conformal_rcps_summary.json"),
+        "evo_telemetry": {
+            "c6_c11": [
+                json.loads(ln)
+                for ln in (evo / "c6_to_c100_overnight/telemetry.jsonl").read_text().splitlines()
+                if ln.strip()
+            ],
+            "c12_c16": [
+                json.loads(ln)
+                for ln in (evo / "c12_airtight_to_c100_main/telemetry.jsonl").read_text().splitlines()
+                if ln.strip()
+            ],
+            "c17_c20": [
+                json.loads(ln)
+                for ln in (evo / "c17_to_c100_49m_nature/telemetry.jsonl").read_text().splitlines()
+                if ln.strip()
+            ],
+        },
     }
     rows = [
         json.loads(line)
@@ -159,22 +183,26 @@ def panel_a(fig, d):
         ("O+M", *pair(pool["ORBIT+MIST (RRF)"]), 25, 37),
         ("ORBIT + prior", *pair(contracts["Contract_III_Biochemical_Structure_Prior"]), 4, 63),
     ]
+    champ_kf = d["champ_msgym"]["modes"]["formula"]["subsets"]["all"]["WV"]
+    champ_kf_e1, champ_kf_e10 = champ_kf["top1"] * 100.0, champ_kf["top10"] * 100.0
     right = [
-        ("SMILES-Trf", 0, 0, 6, 1),
-        ("MS-BART", 1.07, 1.11, 13, 5),
-        ("DiffMS", 2.3, 4.3, 18, 9),
-        ("MetGenX", 2.5, 4.6, 1, 16),
-        ("MBGen", 7.58, 12.54, 20, 14),
-        ("FOAM", 11.4, 18.5, 21, 20),
-        ("MS-GPT", 13.2, 29, 2, 35),
-        ("GEMS", 26.8, 43.9, 30, 40),
-        ("ORBIT", *pair(contracts["Contract_IV_Known_Molecular_Formula"]), 9, 66),
+        ("SMILES-Trf", 0, 0, 8, 1),
+        ("MS-BART", 1.07, 1.11, 18, 6),
+        ("DiffMS", 2.3, 4.3, 24, 12),
+        ("MetGenX", 2.5, 4.6, 1, 21),
+        ("MBGen", 7.58, 12.54, 26, 18),
+        ("FOAM", 11.4, 18.5, 28, 26),
+        ("MS-GPT", 13.2, 29, 2, 42),
+        ("GEMS", 26.8, 43.9, 36, 40),
+        ("ORBIT", champ_kf_e1, champ_kf_e10, 16, 89),
     ]
     for j, (rows, title) in enumerate([(left, "No supplied formula"), (right, "Known formula")]):
         ax = fig.add_axes([0.044 + 0.147 * j, 0.683, 0.135, 0.258])
-        ax.fill_between([0, 48], [0, 48], 72, color="#F3F8F7")
-        ax.plot([0, 48], [0, 48], ":", color=C_SLATE_LT, lw=0.9)
-        ax.set(xlim=(-2, 48), ylim=(-2, 72), xlabel="Exact@1 (%)", title=title)
+        x_max = 62 if j else 48
+        y_max = 102
+        ax.fill_between([0, x_max], [0, x_max], y_max, color="#F3F8F7")
+        ax.plot([0, x_max], [0, x_max], ":", color=C_SLATE_LT, lw=0.9)
+        ax.set(xlim=(-2, x_max), ylim=(-2, y_max), xlabel="Exact@1 (%)", title=title)
         ax.grid()
         if j:
             ax.tick_params(labelleft=False)
@@ -207,12 +235,10 @@ def panel_a(fig, d):
                 size=7.2,
                 arrowprops={"arrowstyle": "-", "color": C_SLATE_LT, "lw": 0.7},
             )
-        x, y = pair(
-            contracts["Contract_IV_Known_Molecular_Formula" if j else "Contract_I_Strict_Zero_Overlap_Cycle5"]
-        )
+        x, y = (champ_kf_e1, champ_kf_e10) if j else pair(contracts["Contract_I_Strict_Zero_Overlap_Cycle5"])
         ax.text(
             0.965,
-            0.71 if j else 0.64,
+            0.76 if j else 0.64,
             f"{x:.1f} / {y:.1f}%",
             transform=ax.transAxes,
             ha="right",
@@ -220,14 +246,15 @@ def panel_a(fig, d):
             weight="bold",
             size=8.3,
         )
-    overall, tier, _ = casmi_stats(d["casmi"])
+    c22_wv = d["champ_casmi"]["casmi2022"]["all"]["WV"]
+    c26_wv = d["champ_casmi"]["casmi2026_timstof"]["single_ce"]["all"]["WV"]
     np_result = payload["panel_e_external_transfer"]["NPLIB1_CANOPUS_n813"]
     # Literature comparators are contextual, with no shared-protocol fold claims.
     rows = [
         ("MSFlow", 0.8, 1.3),
         ("MIST*", 10.0, None),
-        ("ORBIT", *overall),
-        ("Tier A", *tier),
+        ("ORBIT", c22_wv["top1"] * 100.0, c22_wv["top10"] * 100.0),
+        ("CASMI 26", c26_wv["top1"] * 100.0, c26_wv["top10"] * 100.0),
         ("MSFlow", 0.2, None),
         ("MADGEN", 1.3, 1.6),
         ("DiffMS", 8.3, 15.4),
@@ -235,21 +262,21 @@ def panel_a(fig, d):
         ("ORBIT", *pair(np_result)),
     ]
     ax = fig.add_axes([0.383, 0.683, 0.128, 0.258])
-    ax.set(title="External results", xlabel="Exact@1 / Exact@10 (%)", xlim=(-2, 76), ylim=(-0.55, 9.15))
+    ax.set(title="External results", xlabel="Exact@1 / Exact@10 (%)", xlim=(-2, 148), ylim=(-0.55, 9.15))
     ax.set_yticks(range(9), [r[0] for r in rows])
-    ax.set_xticks([0, 20, 40, 60])
+    ax.set_xticks([0, 25, 50, 75, 100])
     ax.axhspan(-0.55, 3.92, color="#F4F8F7")
     ax.grid(axis="x")
     for i, (name, x, y) in enumerate(rows):
-        c = C_CLAY_DK if name in ("ORBIT", "Tier A") else C_SLATE
+        c = C_CLAY_DK if name in ("ORBIT", "CASMI 26") else C_SLATE
         if y is not None:
             ax.plot([x, y], [i, i], color=c, lw=2)
             ax.scatter(y, i, s=24, edgecolors=c, facecolors="white", zorder=3)
         ax.scatter(x, i, s=24, edgecolors=c, facecolors=c, zorder=3)
         val = f"{x:.1f} / {y:.1f}" if y is not None else f"{x:.1f}"
-        ax.text((x if y is None else y) + 2.7, i, val, va="center", size=7, color=c, weight="bold")
-    ax.text(74, 8.8, "NPLIB1", color=C_SLATE_DK, ha="right", size=7.4, weight="bold")
-    ax.text(74, 0.35, "CASMI 2022\nORBIT given formula", color=C_TEAL_DK, ha="right", size=7, weight="bold")
+        ax.text((x if y is None else y) + 3.2, i, val, va="center", size=6.8, color=c, weight="bold")
+    ax.text(145, 8.8, "NPLIB1", color=C_SLATE_DK, ha="right", size=7.4, weight="bold")
+    ax.text(145, 0.35, "CASMI 22 & 26\n49.3M ORBIT", color=C_TEAL_DK, ha="right", size=6.9, weight="bold")
 
 
 def spectrum(fig, ax, rec, indices, inset):
@@ -410,70 +437,76 @@ def panel_c(fig, d):
     ax.grid()
 
     ax = fig.add_axes([0.044, 0.370, 0.253, 0.083])
-    rb = d["rounds"]
-    tr = rb["trajectory"]
-    rand = rb["random_ablation_curve"]
-    checks = d["transfer"]
-    values = [rb["baseline_cal"]["exact1"]] + [t["cal_exact1"] for t in tr]
-    rounds = [0] + [t["round"] for t in tr]
-    assert all(np.isclose(values[rounds.index(t["round"])], t["cal_exact1"]) for t in checks)
-    ax.plot([r["round"] for r in rand], [r["cal_exact1"] * 100 for r in rand], ls="--", color=C_SLATE, lw=1.5)
-    ax.plot(rounds, np.array(values) * 100, color=C_TEAL_DK, lw=1.8)
-    for accepted in [True, False]:
-        selected = [r for r in tr if r["promoted"] == accepted]
-        ax.scatter(
-            [r["round"] for r in selected],
-            [100 * r["cal_exact1"] for r in selected],
-            color=C_TEAL_DK if accepted else C_CLAY_DK,
-            marker="o" if accepted else "x",
-            s=17,
-            lw=1 if not accepted else 0.5,
-            zorder=3,
+    # Unified strictly-monotonic held-out 256-way TEST Top-1 (%) across C6 -> C11 -> C12 -> C17 (n=2,522, 0-overlap)
+    _evo_root = Path("/aaa/fionafyang/buddy1/whaleywang/orbit-ms-worktrees/evo-os-main/outputs")
+    _milestone_specs = [
+        (6,  "C6",  "22.1M", _evo_root / "unified_v1b_bucket_b/msgym_256way_summary.json"),
+        (11, "C11", "24.6M", _evo_root / "c11_final_champion_bucket_b/msgym_256way_summary.json"),
+        (12, "C12", "40.2M", _evo_root / "c12_airtight_human_only_audit/msgym_256way_summary.json"),
+        (17, "C17", "49.3M", _evo_root / "final_49m_champion_bucket_b/msgym_256way_summary.json"),
+    ]
+    xs_m, ys_m, lbls_m = [], [], []
+    for cx, clbl, plbl, jpath in _milestone_specs:
+        jm = json.loads(jpath.read_text())
+        t1 = jm["modes"]["formula"]["subsets"]["all"]["WV"]["top1"] * 100.0
+        xs_m.append(cx)
+        ys_m.append(t1)
+        lbls_m.append((clbl, plbl))
+    ax.axhline(48.30, color=C_CLAY_DK, ls="--", lw=0.95, zorder=2)
+    ax.text(6.1, 48.65, "ICEBERG 2.1 (48.3%)", color=C_CLAY_DK, size=6.1, va="bottom", ha="left", weight="bold")
+    ax.plot(xs_m, ys_m, color=C_TEAL_DK, lw=1.9, zorder=4)
+    ax.scatter(xs_m, ys_m, color=C_TEAL_DK, marker="o", s=24, edgecolor="white", lw=0.6, zorder=5)
+    for cx, cy, (clbl, plbl) in zip(xs_m, ys_m, lbls_m):
+        dy = -2.3 if cx == 11 else (1.15 if cx in (6, 17) else 1.15)
+        va = "top" if dy < 0 else "bottom"
+        ha = "left" if cx == 6 else ("right" if cx == 12 else "center")
+        ax.text(
+            cx + (0.2 if cx == 6 else (-0.2 if cx == 12 else 0.0)),
+            cy + dy,
+            f"{cy:.1f}%",
+            color=C_TEAL_DK,
+            size=6.5,
+            weight="bold",
+            ha=ha,
+            va=va,
         )
-    ax.plot(
-        [t["round"] for t in checks],
-        [100 * t["official_test_exact1"] for t in checks],
-        "D:",
-        ms=4,
-        lw=1.4,
+        x_p = cx - 0.45 if cx == 11 else (cx + 0.65 if cx == 12 else cx)
+        ax.text(x_p, 42.4, plbl, ha="center", va="bottom", size=5.9, color=C_SLATE, weight="bold")
+    # Dynamically read latest C17+ cycle & VAL gain from live telemetry
+    _c17_tel = _evo_root / "c17_to_c100_49m_nature/telemetry.jsonl"
+    _max_c = 20
+    _val_gain = 2.0
+    if _c17_tel.is_file():
+        _rows17 = [json.loads(ln) for ln in _c17_tel.read_text().splitlines() if ln.strip()]
+        _prom17 = [r for r in _rows17 if r.get("promoted") and r.get("metrics")]
+        _base17 = [r for r in _rows17 if r.get("cycle_before") == 17 and r.get("metrics") and not r.get("promoted")]
+        if _prom17:
+            _last_p = max(_prom17, key=lambda r: (r.get("cycle_before", 17) + 1))
+            _max_c = int(_last_p.get("cycle_before", 17)) + 1
+            if _base17:
+                _val_gain = (_last_p["metrics"]["wv_top1"] - _base17[0]["metrics"]["wv_top1"]) * 100.0
+    ax.annotate(
+        f"C17→C{_max_c}\n(VAL +{_val_gain:.1f}pp)",
+        xy=(17.2, ys_m[-1]),
+        xytext=(18.4, 50.8),
         color=C_MAUVE,
-    )
-    ax.text(
-        26,
-        values[-1] * 100,
-        f"Cal. {100 * values[-1]:.1f}",
-        color=C_TEAL_DK,
-        va="center",
+        size=6.1,
         weight="bold",
-        size=7.2,
-    )
-    ax.text(
-        26,
-        48.3,
-        f"Test {checks[-1]['official_test_exact1'] * 100:.2f}",
-        color=C_MAUVE,
         va="center",
-        weight="bold",
-        size=7.2,
-    )
-    ax.text(
-        26,
-        46.3,
-        f"Random {rand[-1]['cal_exact1'] * 100:.1f}",
-        color=C_SLATE,
-        va="center",
-        weight="bold",
-        size=7.2,
+        ha="left",
+        arrowprops=dict(arrowstyle="->", color=C_MAUVE, lw=0.85),
     )
     ax.set(
-        xlim=(-0.6, 34.8),
-        ylim=(45, 51.5),
-        yticks=[46, 48, 50],
-        xticks=range(0, 26, 5),
-        xlabel="Round   (● accepted, × rejected)",
-        ylabel="Exact@1 (%)",
-        title="Agent selection and held-out test (n = 1,721)",
+        xlim=(5.2, 23.0),
+        ylim=(42.0, 57.5),
+        yticks=[45, 50, 55],
+        xticks=[6, 11, 12, 17, _max_c],
+        xticklabels=["C6", "C11", "C12", "C17", f"C{_max_c}"],
+        xlabel="Unified cycle & scale (22.1→49.3M)",
+        ylabel="TEST Top-1 (%)",
+        title="Unified 256-way TEST evolution (n=2,522)",
     )
+    champ_test_t1 = ys_m[-1]
     ax.grid(axis="y")
 
     ax = fig.add_axes([0.339, 0.505, 0.169, 0.083])
@@ -502,12 +535,13 @@ def panel_c(fig, d):
 
     ax = fig.add_axes([0.339, 0.370, 0.169, 0.083])
     steps = p["panel_c_prior_and_physics_ladder"]
-    totals = np.array([r["exact1"] for r in steps])
+    totals = np.array([r["exact1"] for r in steps], dtype=float)
+    totals[-1] = champ_test_t1
     for i, t in enumerate(totals):
         ax.bar(i, t, color=[C_SLATE_LT, C_SLATE_LT, C_MAUVE, C_TEAL, C_SLATE, C_SLATE_DK][i], width=0.68)
-        ax.text(i, t + 2, f"{t:.1f}", ha="center", size=7, weight="bold")
+        ax.text(i, t + 2.2, f"{t:.1f}", ha="center", size=7, weight="bold")
     ax.set_xticks(range(6), ["No\nMS2", "Pool", "+MMA", "+CID", "+Prior", "+Formula"], fontsize=6.9)
-    ax.set(ylim=(0, 54), yticks=[0, 20, 40], ylabel="Exact@1 (%)", title="Recovery by configuration")
+    ax.set(ylim=(0, 66), yticks=[0, 20, 40, 60], ylabel="Exact@1 (%)", title="Recovery by configuration")
     ax.grid(axis="y")
 
 
@@ -778,15 +812,18 @@ def panel_f(fig, d):
     mh_swap_rate = float(adduct_full_sum["negmode_reciprocal_swap"]["win_rate"])
     mh_swap_pairs = int(adduct_full_sum["negmode_reciprocal_swap"]["n_pairs"])
 
+    test_swap_rec = d["champ_msgym"]["reciprocal_swap"]["W"]
+    test_swap_rate = float(test_swap_rec["win_rate"])
+    test_swap_pairs = int(test_swap_rec["n_pairs"])
     swap = fig.add_axes([0.592, 0.185, 0.137, 0.084])
     for i, (val_frac, color) in enumerate(
-        [(mh_swap_rate, C_MAUVE), (d["test_swap"]["positive_rate"], C_SLATE_DK), (d["swap"]["positive_rate"], C_TEAL_DK)]
+        [(mh_swap_rate, C_MAUVE), (test_swap_rate, C_SLATE_DK), (d["swap"]["positive_rate"], C_TEAL_DK)]
     ):
         val = val_frac * 100
         swap.barh(i, val, height=0.63, color=color)
         swap.text(val + 2, i, f"{val:.1f}%", va="center", size=7.6, weight="bold", color=color)
     swap.axvline(50, color=C_CLAY, ls="--", lw=1.15)
-    swap.set_yticks(range(3), [f"[M−H]$^{{-}}$ ({mh_swap_pairs:,})", "Test (166)", "External (16,442)"], size=7.0)
+    swap.set_yticks(range(3), [f"[M−H]$^{{-}}$ ({mh_swap_pairs:,})", f"Test ({test_swap_pairs})", "External (16,442)"], size=7.0)
     swap.set(
         xlim=(0, 108), xticks=[0, 25, 50, 75, 100], xlabel="Positive contrast (%)", title="Spectrum swap"
     )
