@@ -855,7 +855,7 @@ def build_figure() -> None:
     max_cyc = max(int(r.get("cycle_before", 6)) + (1 if r.get("promoted") else 0) for r in evo_all_rows)
     ax_i = fig.add_axes([0.594, Y3_BOT, 0.154, Y3_H])
     _style_ax(ax_i, "y")
-    _place_header(fig, 0.594, Y3_TOP, "i", f"5-surface EvoOS (C6→C{max_cyc})", letter_dx=0.032)
+    _place_header(fig, 0.594, Y3_TOP, "i", "5-surface evolution", letter_dx=0.032)
 
     surf_order = [
         ("training",    "Train", TEAL),
@@ -932,18 +932,18 @@ def build_figure() -> None:
     ax_i.set_xticks(xi_s); ax_i.set_xticklabels([s[1] for s in surf_order], fontsize=8.6, fontweight="bold")
     ax_i.set_yticks([-10, 0, 10, 20])
     ax_i.set_xlim(-0.58, len(surf_order) - 0.42); ax_i.set_ylim(-17.5, 23.0)
-    ax_i.set_xlabel(f"5 EvoOS surfaces (C6→C{max_cyc})", labelpad=3, fontsize=9.4)
+    ax_i.set_xlabel("5 autonomous evolution surfaces", labelpad=3, fontsize=9.4)
     ax_i.set_ylabel("ΔScore (×1000)", labelpad=2, fontsize=9.6)
 
     # Inset: cumulative promoted elites curve across all proposals (C6 -> latest) in clean lower-right
     cum_elites = np.cumsum([1 if r.get("promoted") else 0 for r in evo_all_rows])
-    ax_ii = ax_i.inset_axes([0.57, 0.06, 0.40, 0.21])
+    ax_ii = ax_i.inset_axes([0.57, 0.09, 0.40, 0.20])
     ax_ii.set_facecolor("#FFFFFF"); ax_ii.set_zorder(10)
     for sp in ("top", "right"):
         ax_ii.spines[sp].set_visible(False)
     ax_ii.step(np.arange(1, len(cum_elites) + 1), cum_elites, where="post", color=TEAL, linewidth=2.0)
     ax_ii.fill_between(np.arange(1, len(cum_elites) + 1), 0, cum_elites, step="post", color=TEAL, alpha=0.18)
-    ax_ii.set_xticks([1, 100, len(cum_elites)]); ax_ii.set_xticklabels(["C6", "C12", f"C{max_cyc}"], fontsize=6.4)
+    ax_ii.set_xticks([1, 100, len(cum_elites)]); ax_ii.set_xticklabels(["1", "100", str(len(cum_elites))], fontsize=6.4)
     ax_ii.set_yticks([0, tot_proms]); ax_ii.set_yticklabels(["0", str(tot_proms)], fontsize=6.6)
     ax_ii.set_ylim(0, tot_proms * 1.15); ax_ii.set_title(f"Cum. elites ({tot_proms})", fontsize=6.8, fontweight="bold", pad=1.2)
 
@@ -956,12 +956,12 @@ def build_figure() -> None:
     # =========================================================================
     ax_j = fig.add_axes([0.798, Y3_BOT, 0.152, Y3_H])
     _style_ax(ax_j, "both")
-    _place_header(fig, 0.798, Y3_TOP, "j", f"C6→C{max_cyc} scale-up (22→49M)", letter_dx=0.032)
+    _place_header(fig, 0.798, Y3_TOP, "j", "Co-evolution scale-up (22→49M)", letter_dx=0.032)
 
     c17_test_t1 = float((wv13_rk <= 1.0).mean() * 100.0)
     ice_test_t1 = float((ice_rk <= 1.0).mean() * 100.0)
     ms_x = np.array([0, 1, 2, 3], dtype=np.float64)
-    ms_lbls = ["C6\n22.1M", "C11\n24.6M", "C12\n40.2M", "C17\n49.3M"]
+    ms_lbls = ["22.1M", "24.6M", "40.2M", "49.3M"]
     ms_test_t1 = np.array([45.9, 47.5, 53.7, c17_test_t1], dtype=np.float64)
     ms_params_m = np.array([22.1, 24.6, 40.2, 49.29], dtype=np.float64)
 
@@ -993,7 +993,7 @@ def build_figure() -> None:
     ax_j.set_xticks(ms_x); ax_j.set_xticklabels(ms_lbls, fontsize=8.0, fontweight="bold")
     ax_j.set_xlim(-0.38, 3.38); ax_j.set_ylim(39.0, 58.2)
     ax_j.set_yticks([40, 44, 48, 52, 56])
-    ax_j.set_xlabel("EvoOS milestone & scale", labelpad=3)
+    ax_j.set_xlabel("Model parameter scale", labelpad=3)
     ax_j.set_ylabel("Held-out TEST Top-1 (%)", labelpad=2, fontsize=9.0)
     ax_j.legend(handles=[l1, l2], labels=["TEST T1%", "Params (M)"],
                 loc="upper left", ncol=1, frameon=True, facecolor="#FFFFFF", edgecolor="none",
@@ -1012,9 +1012,9 @@ def build_figure() -> None:
         ax_ji.spines[sp].set_visible(False)
     ax_ji.plot(val_pts_c, val_pts_y, color=TEAL, linewidth=2.0, marker="o", markersize=3.4,
                markerfacecolor="#FFFFFF", markeredgecolor=TEAL, markeredgewidth=1.2)
-    ax_ji.set_xticks([val_pts_c[0], val_pts_c[-1]]); ax_ji.set_xticklabels([f"C{val_pts_c[0]}", f"C{val_pts_c[-1]}"], fontsize=6.8)
-    ax_ji.set_yticks([79, 81]); ax_ji.set_yticklabels(["79", "81"], fontsize=6.8)
-    ax_ji.set_ylim(78.0, 82.4)
+    ax_ji.set_xticks([val_pts_c[0], val_pts_c[-1]]); ax_ji.set_xticklabels(["Start", "Latest"], fontsize=6.8)
+    ax_ji.set_yticks([79, 81, 83]); ax_ji.set_yticklabels(["79", "81", "83"], fontsize=6.5)
+    ax_ji.set_ylim(78.0, max(84.8, max(val_pts_y) + 1.2))
     ax_ji.set_title(f"VAL {val_pts_y[0]:.1f}→{val_pts_y[-1]:.1f}%", fontsize=7.0, fontweight="bold", color=TEAL, pad=1.5)
     ax_ji.text(0.50, 0.05, "empty_std=0.0", transform=ax_ji.transAxes, ha="center", va="bottom",
                fontsize=6.4, fontweight="bold", color=INK)
